@@ -502,7 +502,7 @@ const fx=(n,d=1)=>Number(n).toFixed(d).replace(".",",");
 const fr=n=>String(n).replace(".",",");
 /* Version de l'app : doit être identique au nom du cache dans sw.js (vérifié par tests/version.js).
    Quand elle change, une copie complète des données est gardée sur l'appareil avant la mise à jour. */
-const APP_VERSION="msc-v107";
+const APP_VERSION="msc-v108";
 const BKEY="cf-backups",VKEY="cf-version";
 const OLDKEYS=["cf-progres-v7","cf-progres-v6","cf-progres-v5","cf-progres-v4","cf-progres-v3"];
 
@@ -1247,7 +1247,7 @@ function travailData(){return anMemo("tv",()=>{
  let pl=[];try{if(planOn()&&PLAN.famLog)pl=PLAN.famLog(wk[0],sun)}catch(e){}
  pl.forEach(z=>{const i=wi(z.date),f=F[z.fam];if(i<0||!f)return;f.pl[i]+=z.reps;
   if(i===7){f.left+=z.left;if(z.left)f.leftDays.add(z.date);
-   if(z.reps)f.items.push({d:z.date,src:"Plan",t:z.name+" · "+z.reps+" reps",done:true,key:z.key});
+   if(z.reps)f.items.push({d:z.date,src:"Plan",t:z.name+" · "+(z.lab||z.reps+" reps"),done:true,key:z.key});
    if(z.left)f.items.push({d:z.date,src:"Plan, prévu",t:z.name+" · "+z.txt,done:false,key:z.key})}});
  runLogs().forEach(z=>{const i=wi(z.date);if(i>=0){C.run[i].km+=z.km||0;C.run[i].min+=z.dur||0}});
  let runLeft=0;try{if(planOn()&&PLAN.weekSummary){const w=PLAN.weekSummary();runLeft=Math.max(0,(w.runMin||0)-(w.runDone||0))}}catch(e){}
