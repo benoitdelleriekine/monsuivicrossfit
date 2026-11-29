@@ -46,6 +46,10 @@ T('volume « Ce que tu travailles » : 4 maintiens comptés, pas 175 « reps »'
 log(a,'pl',[60,60,60]);
 const ls=P.liftSets().flatMap(s=>s.entries).filter(e=>e.sets.some(z=>z.reps===60||z.reps===45||z.reps===35));
 T('records / 1RM : les maintiens ne sont pas envoyés',ls.length===0,JSON.stringify(ls));
+{const x=inst(a),g=x.g.items.find(z=>z.id==='gl');E.ui().edit=x.key+'|gl';const hh=E.muscuItemHtml(x,g);E.ui().edit=null;
+ T('fiche de l\'exercice : « Maintien 20 s /côté », pas « Reps »',/Maintien/.test(hh)&&/20<small> s \/côté/.test(hh)&&!/>Reps</.test(hh));
+ T('« Changer pour cette séance » : champ « Secondes »',/<span>Secondes<\/span>/.test(hh)&&!/<span>Reps<\/span>/.test(hh));}
+T('gainage latéral ajouté depuis la bibliothèque : par côté d\'office, repos 60 s',(()=>{p.overrides=p.overrides||{};p.overrides[a+'|s1|+add']={adds:[{id:'gx',name:'Gainage Copenhague'}]};E.persist(p);const z=inst(a).g.items.find(q=>q.name==='Gainage Copenhague');return z&&z.side&&z.unit==='s'&&z.rest==='60 s'&&/côté/.test(z.scheme)})());
 console.log('\n═══ Lecteur et minuteur ═══\n');
 const xk='mu|'+work[work.length-1]+'|s1';
 const today=(()=>{for(let w=1;w<=8;w++){const x=inst(w);if(x&&iso(new Date(x.date))===iso(now))return w}})();
