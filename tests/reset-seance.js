@@ -4,7 +4,8 @@ let ko=0;const T=(n,c,x)=>{if(!c)ko++;console.log(`  ${c?'✓':'✗'} ${n}${x!=n
 const clone=o=>JSON.parse(JSON.stringify(o));
 const BASE=require('./_programme.json');
 console.log('\n═══ Séance ouverte puis quittée, remise à zéro ═══\n');
-const progs=clone(BASE),mu=progs.find(p=>p.kind==='muscu'),sa=mu.sessions.find(s=>/samedi/.test(s.name)),key=mu.id+'|3|'+sa.id;
+const progs=clone(BASE),mu=progs.find(p=>p.kind==='muscu');{const d=new Date();d.setDate(d.getDate()+7-((d.getDay()+6)%7));mu.start=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+const sa=mu.sessions.find(s=>/samedi/.test(s.name)),key=mu.id+'|3|'+sa.id;
 const st={'cf-progres':JSON.stringify({sessions:[],profile:{sex:'m',age:36,bw:81,name:'B'},updatedAt:1,planif:{programs:progs,deleted:[]}}),
  'planif-run':JSON.stringify({key,exI:0,t0:Date.now()-3*3600000,open:false})};
 const R=boot(st);const E=R.PLAN.engine,pg=()=>{const x=E.findInst(key);return R.PLAN.dayList(E.iso(x.date)).find(z=>z.key===key).pg};

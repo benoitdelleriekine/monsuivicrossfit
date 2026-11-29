@@ -4,6 +4,8 @@ let ko=0;const T=(n,c,x)=>{if(!c)ko++;console.log(`  ${c?'✓':'✗'} ${n}${x!=n
 const clone=o=>JSON.parse(JSON.stringify(o));
 const BASE=require('./_programme.json');const R=boot({});R.S.profile={sex:'m',age:36,bw:81,name:'B'};
 R.S.planif={programs:clone(BASE),deleted:[]};const E=R.PLAN.engine,P=()=>R.S.planif.programs.find(p=>p.kind==='muscu');
+/* semaine 3 toujours dans le futur : le test ne dépend pas du jour où il tourne */
+{const d=new Date();d.setDate(d.getDate()+7-((d.getDay()+6)%7));P().start=E.iso(d);E.persist(P())}
 const pl=R.PLAN;
 console.log('\n═══ Durée estimée ═══\n');
 {const p=P(),sa=p.sessions.find(s=>/samedi/.test(s.name)),key=p.id+'|3|'+sa.id,x=E.findInst(key);

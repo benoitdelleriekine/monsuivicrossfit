@@ -102,6 +102,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2.5px so
 .tdb.edge{border-color:color-mix(in srgb,var(--c) 55%,var(--line))}
 .tdb-r{flex:none;width:auto;padding:0 18px}
 .card.tdb.open{display:block;padding:10px 18px 8px}
+.evband{border-color:color-mix(in srgb,#E0B000 60%,var(--line))}
+.evb-e{display:flex;align-items:center;gap:6px;color:color-mix(in srgb,#E0B000 55%,var(--ink))}
+.evb-e svg{width:16px;height:16px;flex:none}
 .tdb-h{display:flex;align-items:flex-start;gap:6px;width:100%;text-align:left;color:inherit;min-height:44px}.tdb-h .tdb-x{margin-right:-10px}
 .tdb-f{display:flex;gap:6px;margin-top:12px}.tdb-f>div{flex:1;min-width:0;background:var(--track);border-radius:12px;padding:9px 6px;text-align:center}
 .tdb-f b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:18px;line-height:1.1}.tdb-f span{font-size:12px;color:var(--mute)}
@@ -502,7 +505,7 @@ const fx=(n,d=1)=>Number(n).toFixed(d).replace(".",",");
 const fr=n=>String(n).replace(".",",");
 /* Version de l'app : doit être identique au nom du cache dans sw.js (vérifié par tests/version.js).
    Quand elle change, une copie complète des données est gardée sur l'appareil avant la mise à jour. */
-const APP_VERSION="msc-v109";
+const APP_VERSION="msc-v110";
 const BKEY="cf-backups",VKEY="cf-version";
 const OLDKEYS=["cf-progres-v7","cf-progres-v6","cf-progres-v5","cf-progres-v4","cf-progres-v3"];
 
@@ -2193,15 +2196,27 @@ function painLine(z){
  if(vs.length>=2){const W=74,H=22,mx=Math.max(4,...vs),pt=vs.map((v,i)=>[2+i*(W-4)/(vs.length-1),H-3-(v/mx)*(H-6)]),c=cur>3?"var(--melon)":"var(--orchid)";
   sp=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="flex:none" aria-hidden="true"><polyline fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="${pt.map(q=>q[0].toFixed(1)+","+q[1].toFixed(1)).join(" ")}"/><circle cx="${pt[pt.length-1][0].toFixed(1)}" cy="${pt[pt.length-1][1].toFixed(1)}" r="2.5" fill="${c}"/></svg>`}
  return`<div class="card pline"><span style="flex:1;min-width:0"><b>${esc(painZ(z)[1])} ce matin : ${cur}/10</b><span>${sub}</span></span>${sp}<button data-act="painedit" data-v="${esc(z)}" aria-label="Modifier la douleur ${esc(nm)} de ce matin">Modifier</button></div>`}
+/* Compétition du jour (ou des 2 derniers jours, tant que rien n'est noté) : on y entre depuis l'accueil */
+function evToday(){let ev=[];try{ev=planOn()&&PLAN.events?PLAN.events():[]}catch(e){}
+ return ev.filter(e=>e.date===TODAY||(e.date<TODAY&&e.date>=dShift(TODAY,-2)&&!e.result&&!S.sessions.some(s=>s.evId===e.id))).sort((a,b)=>a.date<b.date?1:-1)}
+function evBand(e){
+ const cf=e.type!=="run",s=cf?S.sessions.find(x=>x.evId===e.id):null,n=s?(s.metcons||[]).length:0,r=e.result||{},rk=rankTxt(r);
+ const when=e.date===TODAY?"Aujourd'hui":e.date===dShift(TODAY,-1)?"Hier":fLong(e.date).split(" ")[0];
+ const done=cf?n>0:!!r.time,typ=cf?"Compétition CrossFit":e.type==="run"?"Course"+(e.km?" · "+String(e.km).replace(".",",")+" km":""):"Compétition";
+ const sub=done?(cf?n+" épreuve"+(n>1?"s":"")+" notée"+(n>1?"s":""):r.time+(r.pace?" · "+r.pace:""))+(rk?" · "+rk:""):(e.date===TODAY?"Bonne compétition ! Note "+(cf?"tes épreuves au fil de la journée":"ton temps à l'arrivée"):"Note "+(cf?"tes épreuves":"ton temps")+" pour garder le souvenir");
+ return`<div class="card tdb open evband"><span class="tdb-m"><span class="tdb-e evb-e">${IC_TROPHY} ${when} · ${esc(typ)}</span><b class="tdb-t big">${esc(e.name)}</b><span class="tdb-s">${esc(sub)}</span></span>
+  <button class="btn btn-go" style="margin-top:12px" data-act="evnote" data-v="${esc(e.id)}">${cf?(n?"Ajouter ou modifier mes épreuves":"Noter mes épreuves"):(r.time?"Modifier mon résultat":"Noter ma course")}</button>
+  ${done?`<button class="btn btn-quiet" style="margin-top:8px" data-act="evshare" data-v="${esc(e.id)}">Partager en image</button>`:""}
+  <button class="tdb-k" data-act="evopen" data-v="${esc(e.id)}">Voir dans le plan ›</button></div>`}
 function todayCard(){
  /* Aujourd'hui : un bandeau par séance du jour, sinon la prochaine prévue ; séances en retard ; douleur du matin */
- const pl=planOn()?planDay(TODAY):[],zs=(S.pain&&S.pain.zones)||[],cf=S.sessions.filter(x=>x.date===TODAY);
+ const pl=planOn()?planDay(TODAY):[],zs=(S.pain&&S.pain.zones)||[],evs=evToday(),cf=S.sessions.filter(x=>x.date===TODAY&&!(x.evId&&evs.some(e=>e.id===x.evId)));
  let nxt=null;
  if(!pl.some(x=>!x.done)&&planOn())for(let i=1;i<=14&&!nxt;i++){const d=dShift(TODAY,i),l=planDay(d).filter(x=>!x.done);if(l.length)nxt={d,l}}
- let h="";
+ let h=evs.map(evBand).join("");
  cf.forEach(x=>{const n=(x.metcons||[])[0]&&x.metcons[0].name;h+=`<button class="card tdb" data-act="openday" data-v="${x.id}"><span class="tdb-m"><span class="tdb-e" style="color:var(--orchid)">${IC_OK} Faite · CrossFit</span><b class="tdb-t">${n?esc(n):"Séance CrossFit"}</b></span><span class="tdb-x" style="font-size:18px">›</span></button>`});
  pl.forEach(x=>{h+=sessBand(x,"Aujourd'hui")});
- if(!pl.length&&!cf.length){
+ if(!pl.length&&!cf.length&&!evs.some(e=>e.date===TODAY)){
   if(nxt){const x=nxt.x=nxt.l[0],q=nxt.d===dShift(TODAY,1)?"Demain":fLong(nxt.d).split(" ")[0];
    h+=`<button class="card tdb" data-act="planopen" data-v="${esc(x.key)}"><span class="tdb-m"><span class="tdb-e">Repos aujourd'hui</span><b class="tdb-t"><span style="text-transform:capitalize">${q}</span> : ${nxt.l.map(y=>esc(y.kind==="muscu"?tdTitle(y.title):y.title)).join(" + ")}</b><span class="tdb-s">${nxt.l.map(y=>esc(y.prog)+(y.pg&&y.pg.est?" ≈ "+y.pg.est+" min":y.dur?" "+y.dur+" min":"")).join(" · ")}</span></span><span class="tdb-k" style="width:auto;margin:0">Voir ›</span></button>`}
   else h+=`<button class="card tdb" data-act="tab" data-v="noter"><span class="tdb-m"><span class="tdb-e">Aujourd'hui</span><b class="tdb-t">Rien de noté pour l'instant</b><span class="tdb-s">${planOn()?"Pas de séance prévue : jour de repos ou séance libre":"Note ta séance du jour"}</span></span><span class="tdb-k" style="width:auto;margin:0">Noter ›</span></button>`}
@@ -3753,6 +3768,8 @@ document.addEventListener("click",ev=>{
   case"tvo":tvOpen=tvOpen===v?null:v;break;
   case"tdx":tdOpen=tdOpen===v?null:v;break;
   case"painedit":painEdit=painEdit===v?null:v;break;
+  case"evnote":if(planOn()&&PLAN.noteEvent){const t=PLAN.noteEvent(v);if(t==="plan"){S.tab="plan";S.day=null}}break;
+  case"evshare":openShareEv(v);break;
   case"evopen":if(planOn()&&PLAN.openEvent){PLAN.openEvent(v);S.tab="plan";S.day=null}break;
   case"wkday":if(planOn()&&PLAN.openDay){PLAN.openDay(v);S.tab="plan";S.day=null}else{S.ps="calendrier";S.hv="mois";S.moff=0;S.day=v}break;
   case"dayclose":S.day=null;pendingAnchor="calblock";break;

@@ -3122,6 +3122,9 @@
     /* Accueil : chiffres de la semaine en cours (toutes les séances du plan, faites / prévues) */
     /* Compétitions (accueil, calendrier) */
     events: function () { return events().map(function (e) { var r = evRes(e); return { id: e.id, name: e.name || EV_T[e.type], date: e.date, type: e.type, km: e.km, main: !!e.main, applied: !!e.applied, result: r ? Object.assign({}, r, { time: fmtHMS(r.secs), pace: fmtPace(r.secs, num(r.km, 0) || num(e.km, 0)) }) : null, ua: evUA(e) }; }); },
+    /* Depuis l'accueil : noter le résultat d'une compétition (course → formulaire sur la carte ; CrossFit → Noter) */
+    noteEvent: function (id) { var e = evById(id); if (!e) return; if (e.type !== 'run') { var h = HOST(); if (h && h.compet) h.compet({ id: e.id, name: e.name || EV_T[e.type], date: e.date, dur: (e.result || {}).dur, rpe: (e.result || {}).rpe }); return 'noter'; }
+      PLAN.openEvent(id); var r = e.result || {}; ui.evr = { id: id, km: r.km || e.km || '', t: r.secs ? fmtHMS(r.secs) : '', fc: r.fc || '', rpe: r.rpe || '', rank: r.rank || '', tot: r.tot || '', note: r.note || '', dur: r.dur || '' }; return 'plan'; },
     openEvent: function (id) { var e = evById(id); if (!e) return; var d = parseISO(e.date); ui.view = 'semaine'; ui.weekStart = iso(mondayOf(d)); ui.day = dow(d); ui.sel = null; ui.jump = 'ev-' + e.id; },
     weekSummary: function () { var st = weekStats(mondayOf(T0), true); return { done: st.done, total: st.total, ua: st.ua, uaDone: st.uaDone, ton: st.ton, tonDone: st.tonDone, runMin: st.runMin, runDone: st.runDone }; },
     /* Accueil : ouvrir le plan sur un jour donné (AAAA-MM-JJ) */
