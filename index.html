@@ -105,6 +105,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2.5px so
 .evband{border-color:color-mix(in srgb,#E0B000 60%,var(--line))}
 .evb-e{display:flex;align-items:center;gap:6px;color:color-mix(in srgb,#E0B000 55%,var(--ink))}
 .evb-e svg{width:16px;height:16px;flex:none}
+.tdb-e .skic{vertical-align:-3px;margin-right:4px}
 .tdb-h{display:flex;align-items:flex-start;gap:6px;width:100%;text-align:left;color:inherit;min-height:44px}.tdb-h .tdb-x{margin-right:-10px}
 .tdb-f{display:flex;gap:6px;margin-top:12px}.tdb-f>div{flex:1;min-width:0;background:var(--track);border-radius:12px;padding:9px 6px;text-align:center}
 .tdb-f b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:18px;line-height:1.1}.tdb-f span{font-size:12px;color:var(--mute)}
@@ -505,7 +506,7 @@ const fx=(n,d=1)=>Number(n).toFixed(d).replace(".",",");
 const fr=n=>String(n).replace(".",",");
 /* Version de l'app : doit être identique au nom du cache dans sw.js (vérifié par tests/version.js).
    Quand elle change, une copie complète des données est gardée sur l'appareil avant la mise à jour. */
-const APP_VERSION="msc-v110";
+const APP_VERSION="msc-v113";
 const BKEY="cf-backups",VKEY="cf-version";
 const OLDKEYS=["cf-progres-v7","cf-progres-v6","cf-progres-v5","cf-progres-v4","cf-progres-v3"];
 
@@ -964,7 +965,8 @@ window.PLAN_HOST={sessions:()=>S.sessions.map(cfForPlan),
   const items=(s.metcons||[]).map((mc,i)=>{const f=FMT[mc.format]||FORMATS[0],sc=mcScore(mc);return{n:mc.name||("Épreuve "+(i+1)),res:sc?sc.txt:resLabel(mc)}});
   return{sid:s.id,n:items.length+(s.entries||[]).filter(e=>(e.sets||[]).length).length,items}},
  competSet:(id,o)=>{const s=S.sessions.find(x=>x.evId===id);if(!s)return;if(o.dur)s.dur=o.dur;if(o.rpe)s.rpe=o.rpe;s.updatedAt=Date.now();save()},
- share:id=>{openShareEv(id);render()}};
+ share:id=>{openShareEv(id);render()},
+ shareSkill:pid=>{SHOK={skill:true};S.share={t:"skill",id:pid,fmt:"45",bg:"sombre",col:"gold",logo:true};render()}};
 /* Image souvenir d'une compétition : la course (temps, allure, classement) ou la séance des épreuves */
 function openShareEv(id){const ev=window.PLAN&&PLAN.events?PLAN.events().find(e=>e.id===id):null;if(!ev)return;SHOK={};
  if(ev.type==="run"){SHOK.course=true;S.share={t:"course",id,fmt:"45",bg:"sombre",col:"gold",logo:true};return}
@@ -2166,23 +2168,23 @@ const t1=x=>(Math.round(x/100)/10).toLocaleString("fr-FR");
 const tdTitle=t=>{const p=String(t||"").split(" — ");return p.length>1&&p[1].trim()?p.slice(1).join(" — "):String(t||"")};
 function sessBand(x,lead){
  const g=x.pg,fin=g?g.state==="finie":x.done,enc=!!g&&g.state==="encours",sets=(x.kind==="muscu"||x.sets)&&window.PLAN&&PLAN.run;
- const kind=x.extra?x.prog:(KINDL[x.kind]||x.prog),est=g&&g.est?g.est:x.dur,k=esc(x.key),ttl=esc(x.kind==="muscu"?tdTitle(x.title):x.title);
+ const kind=x.skill?"Skill · "+x.prog:x.extra?x.prog:(KINDL[x.kind]||x.prog),ski=x.skill?x.skill.icon:"",est=g&&g.est?g.est:x.dur,k=esc(x.key),ttl=esc(x.kind==="muscu"?tdTitle(x.title):x.title);
  const facts=[est?"≈ "+est+" min":"",sets&&x.nEx?x.nEx+" exercice"+(x.nEx>1?"s":""):"",x.ton?t1(x.ton)+" t":""].filter(Boolean);
  if(fin){const m=[g&&g.dur?g.dur+" min":"",x.tonDone?t1(x.tonDone)+" t":"",(g&&g.rpe)||x.rpe?"RPE "+((g&&g.rpe)||x.rpe):""].filter(Boolean).join(" · ");
-  return`<button class="card tdb" data-act="planopen" data-v="${k}"><span class="tdb-m"><span class="tdb-e" style="color:var(--orchid)">${IC_OK} Faite · ${esc(kind)}</span><b class="tdb-t">${ttl}</b>${m?`<span class="tdb-s">${m}</span>`:""}</span><span class="tdb-x" style="font-size:18px">›</span></button>`}
- if(enc)return`<div class="card tdb edge" style="--c:${x.color}"><button class="tdb-m" data-act="planrun" data-v="${k}"><span class="tdb-e tdb-ec">En cours · ${esc(kind)}</span><b class="tdb-t">${ttl}</b><span class="tdb-s">${g.done} exercice${g.done>1?"s":""} sur ${g.tot}${g.left?" · reste ≈ "+g.left+" min":""}</span>
+  return`<button class="card tdb" data-act="planopen" data-v="${k}"><span class="tdb-m"><span class="tdb-e" style="color:var(--orchid)">${IC_OK} Faite · ${ski}${esc(kind)}</span><b class="tdb-t">${ttl}</b>${m?`<span class="tdb-s">${m}</span>`:""}</span><span class="tdb-x" style="font-size:18px">›</span></button>`}
+ if(enc)return`<div class="card tdb edge" style="--c:${x.color}"><button class="tdb-m" data-act="planrun" data-v="${k}"><span class="tdb-e tdb-ec">En cours · ${ski}${esc(kind)}</span><b class="tdb-t">${ttl}</b><span class="tdb-s">${g.done} exercice${g.done>1?"s":""} sur ${g.tot}${g.left?" · reste ≈ "+g.left+" min":""}</span>
    <span class="tbar" style="margin:8px 0 0" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${g.pct}" aria-label="Avancement de la séance"><i style="width:${g.pct}%"></i></span></button>
    <button class="btn btn-go tdb-r" data-act="planrun" data-v="${k}">Reprendre</button></div>`;
  if(tdOpen===x.key){
   const fc=[[est?"≈ "+est+" min":"—","durée"]];if(sets&&x.nEx)fc.push([x.nEx,"exercice"+(x.nEx>1?"s":"")]);if(x.ton)fc.push([t1(x.ton)+" t","tonnage prévu"]);else if(x.rpe0)fc.push(["RPE "+x.rpe0,"visé"]);
   const more=(x.nEx||0)-(x.items||[]).length;
-  return`<div class="card tdb open edge" style="--c:${x.color}"><button class="tdb-h" data-act="tdx" data-v="${k}" aria-expanded="true" aria-label="Réduire ${ttl}"><span class="tdb-m"><span class="tdb-e tdb-ec">${lead} · ${esc(kind)}${x.wk?" · "+x.wk:""}${x.ph?" "+esc(x.ph):""}</span><b class="tdb-t big">${ttl}</b></span><span class="tdb-x" style="transform:rotate(180deg)">${IC_CHEV}</span></button>
+  return`<div class="card tdb open edge" style="--c:${x.color}"><button class="tdb-h" data-act="tdx" data-v="${k}" aria-expanded="true" aria-label="Réduire ${ttl}"><span class="tdb-m"><span class="tdb-e tdb-ec">${lead} · ${ski}${esc(kind)}${x.wk?" · "+x.wk:""}${x.ph?" "+esc(x.ph):""}</span><b class="tdb-t big">${ttl}</b></span><span class="tdb-x" style="transform:rotate(180deg)">${IC_CHEV}</span></button>
    <div class="tdb-f">${fc.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join("")}</div>
    ${(x.items||[]).length?`<div class="tdb-l">${x.items.map(it=>`<div><span>${esc(it.n)}${it.up?` <b class="tdb-up">${esc(it.up)}</b>`:""}</span><b>${esc(it.t)}</b></div>`).join("")}${more>0?`<p>+ ${more} autre${more>1?"s":""} exercice${more>1?"s":""}</p>`:""}</div>`:""}
    ${sets?`<button class="btn btn-go" style="margin-top:12px" data-act="planrun" data-v="${k}">${IC_PLAY} Démarrer la séance</button><button class="tdb-k" data-act="planopen" data-v="${k}">Voir la séance dans le plan ›</button>`
      :`<button class="btn btn-go" style="margin-top:12px" data-act="planopen" data-v="${k}">Ouvrir la séance</button>`}</div>`}
  const on=onCol(x.hex);
- return`<div class="card tdb fill" style="--c:${esc(x.hex)};--on:${on}"><button class="tdb-m" data-act="tdx" data-v="${k}" aria-expanded="false" aria-label="${ttl} : voir l'aperçu"><span class="tdb-e">${lead} · ${esc(kind)}</span><b class="tdb-t">${ttl}</b>${facts.length?`<span class="tdb-s">${facts.join(" · ")}</span>`:""}</button>
+ return`<div class="card tdb fill" style="--c:${esc(x.hex)};--on:${on}"><button class="tdb-m" data-act="tdx" data-v="${k}" aria-expanded="false" aria-label="${ttl} : voir l'aperçu"><span class="tdb-e">${lead} · ${ski}${esc(kind)}</span><b class="tdb-t">${ttl}</b>${facts.length?`<span class="tdb-s">${facts.join(" · ")}</span>`:""}</button>
   <button class="tdb-x" data-act="tdx" data-v="${k}" aria-hidden="true" tabindex="-1">${IC_CHEV}</button>${sets?`<button class="tdb-go" data-act="planrun" data-v="${k}" aria-label="Démarrer ${ttl}">${IC_PLAY}</button>`:""}</div>`}
 /* Douleur du matin : l'échelle tant que ce n'est pas noté, puis une ligne (note, tendance 7 jours, mini-courbe) */
 function painLine(z){
@@ -2658,6 +2660,11 @@ function shareData(){
   return{tag:"RECORD",titre:m.n,val:best!=null?best.toFixed(best%1?1:0):"—",unit:"kg",
    sous:(gain&&gain>0?"+"+fx(gain)+" kg depuis "+fMid(c[0].date)+"  ·  ":"")+"charge max estimée",
    pied:fLong(quand)};}
+ if(k==="skill"){const z=window.PLAN&&PLAN.skillShare?PLAN.skillShare(S.share.id):null;if(!z)return null;
+  const ups=z.rows.filter(r=>r.up).length;
+  return{tag:("Skill débloqué"+(z.code?" · "+z.code:"")).toUpperCase(),titre:z.name,mov:[],
+   mcs:z.rows.map(r=>({n:r.n,meta:("Début "+r.a+"   ·   objectif "+r.obj).toUpperCase(),items:[],res:r.b})),
+   pied:ups+" test"+(ups>1?"s":"")+" en progrès  ·  "+fLong(z.end)}}
  if(k==="course"){const ev=evOf(S.share.id),r=ev&&ev.result;if(!r||!r.time)return null;
   const km=Number(r.km)||Number(ev.km)||0,rk=rankTxt(r);
   return{tag:("COURSE"+(km?" · "+String(km).replace(".",",")+" KM":"")).toUpperCase(),titre:ev.name,val:r.time,unit:"",
@@ -2821,7 +2828,7 @@ async function paintShare(){
     il faut donc le calculer et le poser AVANT le pied de page, sinon
     le dégradé recouvrirait le texte déjà écrit. */
  let SEA=null;
- if(S.share.t==="seance"){SEA=layoutSeance(g,D,W,H,M,BAS,MO,RA);
+ if(S.share.t==="seance"||S.share.t==="skill"){SEA=layoutSeance(g,D,W,H,M,BAS,MO,RA);
   if(fond!=="transparent"){
    const gr2=g.createLinearGradient(0,SEA.top,0,H);
    gr2.addColorStop(0,"rgba(9,11,14,0)");gr2.addColorStop(.42,"rgba(9,11,14,.80)");
@@ -2874,7 +2881,7 @@ async function paintShare(){
   g.font=MO(600,30);g.fillStyle=acc;g.fillText(D.tag,M,y);
  }
 
- if(S.share.t==="seance"&&SEA){
+ if((S.share.t==="seance"||S.share.t==="skill")&&SEA){
   const{L,sc,BASE,police,TITRE}=SEA;
   let cy=BAS-104-44-SEA.hh;
   const tagY=cy-46-TITRE*0.92-30, titY=cy-46;
@@ -2944,7 +2951,7 @@ function vShare(){
  const opt=(act,v,cur,lab,st)=>`<button class="chip ${cur===v?"on":""}" style="padding:8px 13px;font-size:12px;${st||""}"
    data-act="${act}" data-v="${v}">${lab}</button>`;
  const isEv=!!(S.sessions.find(x=>x.id===S1.id)||{}).evId;
- const modeles=[["course","Course"],["seance",isEv?"Compétition":"Séance"],["metcon",isEv?"Une épreuve":"Metcon"],["record","Record"],["mois","Mois"]]
+ const modeles=[["skill","Skill"],["course","Course"],["seance",isEv?"Compétition":"Séance"],["metcon",isEv?"Une épreuve":"Metcon"],["record","Record"],["mois","Mois"]]
   .filter(([k])=>SHOK[k]);
  return`<div class="sheet" data-act="shclosebg"><div class="sheet-in" data-stop="1">
   <div style="padding:18px 22px calc(24px + env(safe-area-inset-bottom));overflow-y:auto">
@@ -4098,7 +4105,7 @@ function normPlanif(x){return{programs:x&&Array.isArray(x.programs)?x.programs:[
    vient de la version la plus récente, mais le suivi est fusionné entrée par entrée
    (séances notées, modifications, déplacements, ordres, séances ajoutées) grâce à la
    date de chaque entrée (p.ts). Sans date des deux côtés, on garde l'ancien comportement. */
-const PL_MAPS=["logs","overrides","moves","orders","cancels","pauses"];
+const PL_MAPS=["logs","overrides","moves","orders","cancels","pauses","skbil","skfeu"];
 function mergeProg(a,b){
  const ta=a.ts||{},tb=b.ts||{},newer=(a.updatedAt||0)>=(b.updatedAt||0)?a:b;
  const out={...newer},ts={...tb};
