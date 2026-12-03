@@ -506,7 +506,7 @@ const fx=(n,d=1)=>Number(n).toFixed(d).replace(".",",");
 const fr=n=>String(n).replace(".",",");
 /* Version de l'app : doit être identique au nom du cache dans sw.js (vérifié par tests/version.js).
    Quand elle change, une copie complète des données est gardée sur l'appareil avant la mise à jour. */
-const APP_VERSION="msc-v114";
+const APP_VERSION="msc-v115";
 const BKEY="cf-backups",VKEY="cf-version";
 const OLDKEYS=["cf-progres-v7","cf-progres-v6","cf-progres-v5","cf-progres-v4","cf-progres-v3"];
 
@@ -2168,7 +2168,7 @@ const t1=x=>(Math.round(x/100)/10).toLocaleString("fr-FR");
 const tdTitle=t=>{const p=String(t||"").split(" — ");return p.length>1&&p[1].trim()?p.slice(1).join(" — "):String(t||"")};
 function sessBand(x,lead){
  const g=x.pg,fin=g?g.state==="finie":x.done,enc=!!g&&g.state==="encours",sets=(x.kind==="muscu"||x.sets)&&window.PLAN&&PLAN.run;
- const kind=x.skill?"Skill · "+x.prog:x.extra?x.prog:(KINDL[x.kind]||x.prog),ski=x.skill?x.skill.icon:"",est=g&&g.est?g.est:x.dur,k=esc(x.key),ttl=esc(x.kind==="muscu"?tdTitle(x.title):x.title);
+ const kind=x.skill?(x.skill.plio?(/^pliom/i.test(x.prog)?"":"Pliométrie · "):"Skill · ")+x.prog:x.extra?x.prog:(KINDL[x.kind]||x.prog),ski=x.skill?x.skill.icon:"",est=g&&g.est?g.est:x.dur,k=esc(x.key),ttl=esc(x.kind==="muscu"?tdTitle(x.title):x.title);
  const facts=[est?"≈ "+est+" min":"",sets&&x.nEx?x.nEx+" exercice"+(x.nEx>1?"s":""):"",x.ton?t1(x.ton)+" t":""].filter(Boolean);
  if(fin){const m=[g&&g.dur?g.dur+" min":"",x.tonDone?t1(x.tonDone)+" t":"",(g&&g.rpe)||x.rpe?"RPE "+((g&&g.rpe)||x.rpe):""].filter(Boolean).join(" · ");
   return`<button class="card tdb" data-act="planopen" data-v="${k}"><span class="tdb-m"><span class="tdb-e" style="color:var(--orchid)">${IC_OK} Faite · ${ski}${esc(kind)}</span><b class="tdb-t">${ttl}</b>${m?`<span class="tdb-s">${m}</span>`:""}</span><span class="tdb-x" style="font-size:18px">›</span></button>`}
@@ -4105,7 +4105,7 @@ function normPlanif(x){return{programs:x&&Array.isArray(x.programs)?x.programs:[
    vient de la version la plus récente, mais le suivi est fusionné entrée par entrée
    (séances notées, modifications, déplacements, ordres, séances ajoutées) grâce à la
    date de chaque entrée (p.ts). Sans date des deux côtés, on garde l'ancien comportement. */
-const PL_MAPS=["logs","overrides","moves","orders","cancels","pauses","skbil","skfeu"];
+const PL_MAPS=["logs","overrides","moves","orders","cancels","pauses","skbil","skfeu","plpain"];
 function mergeProg(a,b){
  const ta=a.ts||{},tb=b.ts||{},newer=(a.updatedAt||0)>=(b.updatedAt||0)?a:b;
  const out={...newer},ts={...tb};
