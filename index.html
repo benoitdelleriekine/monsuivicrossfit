@@ -184,7 +184,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2.5px so
 .chiprow .chip{flex:none;min-height:40px;padding:7px 13px;font-size:13.5px}
 .chiprow .chip span{color:var(--mute);font-weight:600;margin-left:2px}
 .chiprow .chip.on span{color:var(--onacc);opacity:.75}
-.tbadge.k-cf{--c:var(--c-cf)}.tbadge.k-muscu{--c:var(--c-mu)}.tbadge.k-course{--c:var(--c-run)}.tbadge.k-autre{--c:var(--c-oth)}.tbadge.k-ev{--c:#E0B000}
+.tbadge.k-cf{--c:var(--c-cf)}.tbadge.k-muscu{--c:var(--c-mu)}.tbadge.k-course{--c:var(--c-run)}.tbadge.k-autre{--c:var(--c-oth)}.tbadge.k-ev{--c:#E0B000}.tbadge.k-plio{--c:#7FB843}
 .odue{display:flex;align-items:center;gap:8px;margin-top:10px;padding:10px 12px;border-radius:var(--r-m);background:color-mix(in srgb,var(--melon) 12%,transparent);border:1px solid color-mix(in srgb,var(--melon) 40%,transparent)}
 .acts{display:flex;gap:var(--sp-2);margin-top:var(--sp-3)}
 .acts .btn{flex:1;padding:12px 10px;font-size:13.5px;border-radius:var(--r-m)}
@@ -506,7 +506,7 @@ const fx=(n,d=1)=>Number(n).toFixed(d).replace(".",",");
 const fr=n=>String(n).replace(".",",");
 /* Version de l'app : doit être identique au nom du cache dans sw.js (vérifié par tests/version.js).
    Quand elle change, une copie complète des données est gardée sur l'appareil avant la mise à jour. */
-const APP_VERSION="msc-v115";
+const APP_VERSION="msc-v116";
 const BKEY="cf-backups",VKEY="cf-version";
 const OLDKEYS=["cf-progres-v7","cf-progres-v6","cf-progres-v5","cf-progres-v4","cf-progres-v3"];
 
@@ -2348,9 +2348,11 @@ function vNoter(){
   if(!S.draft){const l=sorted()[0],pl=planOn()?planDay(TODAY):[];
    const typ=[["crossfit","CrossFit","WOD, force, haltéro, gym","var(--aqua)"],["muscu","Muscu","Séance du plan ou en plus","var(--pl-or)"],
     ["course","Course","Sortie du plan ou en plus","var(--pl-te)"],["autre","Autre","Vélo, natation, mobilité…","var(--pl-vi)"]];
+   /* Pliométrie libre : séance hors programme, notée exercice par exercice (contacts au sol) */
+   if(window.PLAN&&PLAN.freePlio&&S.planif&&(S.planif.programs||[]).length)typ.push(["plio","Pliométrie","Corde, sauts, bonds · séance libre","#9BD45B"]);
    const sub=k=>{if(k==="crossfit")return"";const x=pl.find(y=>y.kind===k&&!y.done);return x?`<span style="display:block;font-size:12px;color:var(--ink);margin-top:6px;font-weight:600">Prévu : ${esc(x.title)}</span>`:""};
    return`<div class="head"><div class="eyebrow">Qu'as-tu fait ?</div><h1>Noter</h1></div><div class="pane">
-    <div class="ntype">${typ.map(([k,l,d,c])=>`<button data-act="${k==="crossfit"?"new":"notek"}" data-k="${k}" style="--c:${c}">
+    <div class="ntype">${typ.map(([k,l,d,c])=>`<button data-act="${k==="crossfit"?"new":k==="plio"?"plfreeplio":"notek"}" data-k="${k}" style="--c:${c}${k==="plio"?";grid-column:1/-1;min-height:0":""}">
      <i></i><b>${l}</b><span>${d}</span>${planOn()||k==="crossfit"?sub(k):""}</button>`).join("")}</div>
     ${window.PLAN&&PLAN.free&&S.planif&&(S.planif.programs||[]).length?`<button class="btn btn-go" style="margin-top:12px" data-act="planfree">${IC_PLAY} Démarrer une séance de muscu libre</button>`:""}
     ${l?`<button class="btn btn-quiet" style="margin-top:12px" data-act="repeat">Reprendre celle du ${fMid(l.date)}</button>`:""}
@@ -2572,7 +2574,7 @@ function vHist(){
     h+=`<div class="card hcard${W2&&op?" sel":""}"><button style="width:100%" data-act="open" data-id="${esc(x.key)}" aria-expanded="${op}">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
     <div style="min-width:0;text-align:left"><div style="display:flex;align-items:center;gap:8px"><span class="dsp" style="font-size:18px">${fMid(x.date)}</span>
-     <span class="tbadge k-${["muscu","course"].includes(x.kind)?x.kind:"autre"}">${x.kind==="muscu"?"Muscu":x.kind==="course"?"Course":"Autre"}</span>${x.race?'<span class="tbadge k-ev">Compétition</span>':""}</div>
+     <span class="tbadge k-${["muscu","course","plio"].includes(x.kind)?x.kind:"autre"}">${x.kind==="muscu"?"Muscu":x.kind==="course"?"Course":x.kind==="plio"?"Pliométrie":"Autre"}</span>${x.race?'<span class="tbadge k-ev">Compétition</span>':""}</div>
     <div style="font-size:12px;color:var(--mute);margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.title)}${x.rpe?" · RPE "+x.rpe:""}</div></div>
     <span style="color:var(--mute);font-size:18px">${W2?"›":op?"−":"+"}</span></div></button>`;
     if(op&&!W2)h+=detPlan(x);
@@ -3788,6 +3790,7 @@ document.addEventListener("click",ev=>{
   case"noteback":S.notePlan=false;if(window.PLAN&&PLAN.closeForm)PLAN.closeForm();break;
   case"tabtog":{if(!S.tabsOff)S.tabsOff=[];const i=S.tabsOff.indexOf(v);if(i>=0)S.tabsOff.splice(i,1);else S.tabsOff.push(v);break}
   case"planopen":if(window.PLAN&&PLAN.open){PLAN.open(v);S.tab="plan";S.day=null}break;
+  case"plfreeplio":if(window.PLAN&&PLAN.freePlio){S.tab="plan";S.notePlan=false;S.day=null;setTimeout(()=>PLAN.freePlio(),0)}break;
   case"planfree":if(window.PLAN&&PLAN.free){S.tab="plan";S.notePlan=false;S.day=null;setTimeout(()=>PLAN.free(),0)}break;
   case"odmove":if(window.PLAN&&PLAN.moveToToday){PLAN.moveToToday(v)}break;
   case"oddrop":if(window.PLAN&&PLAN.drop&&confirm("Supprimer cette séance prévue ?")){PLAN.drop(v)}break;

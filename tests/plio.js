@@ -56,6 +56,22 @@ T('« Série faite » pendant le repos : tour noté (34 réussis, 2 ratés), min
 U.hold.t-=30300;E.holdTick();T('repos fini : tour 2',U.hold.ph==='work'&&U.hold.r===2);
 U.hold.t-=10000000;E.holdTick();T('écran en veille : le minuteur rattrape jusqu’à la fin',U.hold.ph==='end');
 click('run-close');
+console.log('\n═══ Séance de pliométrie libre (hors programme) ═══\n');
+R.S.draft=null;R.S.notePlan=false;{const nv=R.vNoter();T('Noter : carte « Pliométrie · séance libre »',/data-act="plfreeplio"/.test(nv)&&/Pliométrie/.test(nv));}
+{const n0=R.S.planif.programs.reduce((a,q)=>a+(q.extras||[]).length,0);
+ P.freePlio();const k=U.run.key,xp=E.findInst(k);
+ T('séance libre créée (aujourd’hui), lecteur ouvert sur l’ajout d’exercice',xp&&xp.s.extra&&xp.s.kind==='plio'&&U.run.add&&R.S.planif.programs.reduce((a,q)=>a+(q.extras||[]).length,0)===n0+1);
+ T('rattachée au programme de pliométrie',xp.p.plio===true);
+ const ah=E.runAddHtmlP(xp);T('choix rapide par catégorie : Corde, Extensive, Intensive',/class="pltag pl-co"/.test(ah)&&/data-a="run-addpl" data-n="Double under"/.test(ah)&&/data-n="Depth jump"/.test(ah));
+ click('run-addpl',{'data-n':'Double under'});click('run-add');click('run-addpl',{'data-n':'Hop unipodal sur haies'});
+ let x2=E.findInst(k);T('2 exercices ajoutés avec leur catégorie et appuis de la bibliothèque',x2.g.items.length===2&&x2.g.items[0].plio.cat==='co'&&x2.g.items[1].plio.app==='uni'&&x2.g.items[1].side);
+ const it1=x2.g.items[1];let rh=E.runExHtmlP(x2,it1);T('lecteur : réglage rapide catégorie / appuis',/data-a="run-plset" data-k="cat"/.test(rh)&&/data-a="run-plset" data-k="app"/.test(rh));
+ click('run-plset',{'data-k':'app','data-v':'bi'});x2=E.findInst(k);T('passer en bipodal : plus de « par jambe »',x2.g.items[1].plio.app==='bi'&&!x2.g.items[1].side);
+ E.runExHtmlP(x2,x2.g.items[1]);Object.assign(U.run.d,{reps:6,rpe:7});click('run-set');x2=E.findInst(k);E.runExHtmlP(x2,x2.g.items[1]);Object.assign(U.run.d,{reps:6});click('run-set');
+ x2=E.findInst(k);T('séries notées : 12 contacts, visibles dans le titre de la séance',/12 contacts/.test(x2.g.meta),x2.g.meta);
+ click('run-endnow');click('run-close',{});
+ const hl=P.historyList().find(z=>z.key===k);T('Suivi : séance « Pliométrie », séries en contacts',hl&&hl.kind==='plio'&&/6 contacts/.test(JSON.stringify(hl.lines)),hl&&JSON.stringify(hl.lines));
+ T('compte dans l’analyse des contacts (intensive 12)',/Intensive 12/.test(E.plioCard()));}
 console.log('\n═══ Analyse ═══\n');
-const ac=E.plioCard();T('analyse : contacts par semaine par catégorie + double unders (meilleure série, réussite)',/Pliométrie · contacts au sol/.test(ac)&&/Corde 34/.test(ac)&&/meilleure série/.test(ac)&&/94 %/.test(ac),ac.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').slice(0,220));
+const ac=E.plioCard();T('analyse : contacts par semaine par catégorie + double unders (meilleure série, réussite)',/Pliométrie · contacts au sol/.test(ac)&&/Corde 34/.test(ac)&&/Intensive 12/.test(ac)&&/meilleure série/.test(ac)&&/94 %/.test(ac),ac.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').slice(0,220));
 process.exitCode=ko?1:0;console.log(ko?`\n${ko} échec(s)`:'\nAucune erreur.');
