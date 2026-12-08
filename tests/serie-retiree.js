@@ -1,0 +1,45 @@
+/* Séance en direct : retirer une série prévue (et la remettre), sans fausse série à 0 rep. */
+const {boot}=require('./_boot.js');
+let ko=0;const T=(n,c,x)=>{if(!c)ko++;console.log(`  ${c?'✓':'✗'} ${n}${x!=null?'  ('+x+')':''}`)};
+const clone=o=>JSON.parse(JSON.stringify(o));
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const now=new Date();now.setHours(12);const dow=(now.getDay()+6)%7,mon=new Date(now);mon.setDate(now.getDate()-dow-14);
+const mu=clone(require('./_programme.json').find(q=>q.kind==='muscu'));mu.id='mu';mu.start=iso(mon);
+mu.blocks=[{goal:'hyp',weeks:8,end:'deload',custom:{s:4,r:8,p0:70,inc:2.5,rpe:8}}];
+mu.sessions=[{id:'s1',name:'Force',day:dow,dur:45,exercises:[
+ {id:'dc',name:'Développé couché',mode:'kg',sets:4,reps:8,startKg:60,incKg:2.5},
+ {id:'rw',name:'Rowing barre',mode:'kg',sets:3,reps:10,startKg:50,incKg:2.5}]}];
+mu.logs={};
+const R=boot({});R.S.profile={sex:'m',age:36,bw:81,name:'B'};R.S.planif={programs:[mu],deleted:[]};
+const P=R.PLAN,E=P.engine,p=R.S.planif.programs[0];
+const click=(a,attrs)=>R.fire('click',{target:{closest:sel=>sel==='[data-a]'?{getAttribute:n=>Object.assign({'data-a':a},attrs||{})[n]||null,dataset:{}}:null}});
+const inst=w=>E.findInst('mu|'+w+'|s1');const today=(()=>{for(let w=1;w<=8;w++){const x=inst(w);if(x&&iso(new Date(x.date))===iso(now))return w}})();const key='mu|'+today+'|s1',lk=today+'|s1';delete p.logs[lk];E.persist(p);
+click('run-open',{'data-key':key});const U=E.ui();
+const X=()=>E.findInst(key),cur=()=>X().g.items[U.run.exI],H=()=>E.runExHtml(X(),cur());
+T('lecteur ouvert sur le développé couché (4 séries prévues)',cur().id==='dc'&&/Série 1 \/ 4/.test(H()));
+T('avant de commencer : « Retirer une série prévue » proposé',/data-a="run-less"/.test(H()));
+click('run-less');
+T('4 → 3 séries prévues pour cette séance',/Série 1 \/ 3/.test(H())&&/Prévu : <b>3 × /.test(H())&&/4 prévues · 1 retirée/.test(H()));
+T('rien n\'est ajouté aux séries faites',!(p.logs[lk]&&p.logs[lk].ex&&p.logs[lk].ex.dc));
+T('le programme lui-même n\'est pas modifié',p.sessions[0].exercises[0].sets===4);
+U.run.d={kg:60,reps:8,rpe:8};click('run-set');U.run.exI=0;U.run.d={kg:60,reps:8,rpe:8};click('run-set');U.run.exI=0;
+T('2 séries faites sur 3',p.logs[lk].ex.dc.sets.length===2&&/Série 3 \/ 3/.test(H()),(H().match(/Série \d+ \/ \d+/)||[])[0]);
+click('run-less');
+T('retirer la dernière série prévue : exercice terminé à 2/2',/2\/2 séries faites/.test(H())&&p.logs[lk].less.dc===2,(H().match(/\d+\/\d+ séries faites/)||[])[0]);
+T('aucune série à 0 rep enregistrée',p.logs[lk].ex.dc.sets.every(z=>z.reps===8));
+T('plus de bouton « Retirer » quand tout est fait',!/data-a="run-less"/.test(H()));
+T('on passe à l\'exercice suivant',/data-a="run-next"/.test(H()));
+const card=E.muscuItemHtml?E.muscuItemHtml(X(),X().g.items[0]):'';
+T('carte de la séance : exercice coché (2 séries sur 2)',!card||/2 séries notées/.test(card),card&&(card.match(/aria-label="[^"]*séries[^"]*"/)||[])[0]);
+click('run-lessundo');
+T('« Remettre la série retirée » : 2 / 3 à nouveau',p.logs[lk].less.dc===1&&/Série 3 \/ 3/.test(H()));
+click('run-lessundo');
+T('tout remis : retour aux 4 séries, aucune trace',!p.logs[lk].less&&/Série 3 \/ 4/.test(H()));
+click('run-less');click('run-less');click('run-less');click('run-less');
+T('jamais en dessous des séries déjà faites (2)',p.logs[lk].less.dc===2&&/2\/2 séries faites/.test(H()));
+U.run.exI=1;click('run-less');click('run-less');click('run-less');
+T('sans série faite : on peut descendre jusqu\'à 1 (pas 0 : « Pas fait » sert à ça)',p.logs[lk].less.rw===2&&/Série 1 \/ 1/.test(H()));
+T('« Pas fait » toujours proposé',/data-a="run-skip"/.test(H()));
+const prev=clone(p.logs[lk]);U.run.d={kg:50,reps:10,rpe:7};click('run-set');
+T('noter une série garde les séries retirées des autres exercices',p.logs[lk].less.dc===2&&p.logs[lk].less.rw===2&&p.logs[lk].ex.rw.sets.length===1);
+console.log(ko?`\n${ko} échec(s)`:'\nAucune erreur.');process.exitCode=ko?1:0;

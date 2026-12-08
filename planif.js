@@ -1720,7 +1720,7 @@
     var sch = it.mode === 'libre' || (it.plio && it.plio.dos === 'int') ? esc(it.scheme || '') : esc(it.sets) + ' × ' + esc(it.reps) + (it.unit === 's' ? ' s' : '') + (it.plio ? ' · ' + plInfo(it) : it.mode === 'reps' ? ' · PDC' : it.loadNum ? ' · ' + fmtN(it.loadNum) + ' kg' : '') + (it.rpeTxt ? ' · RPE ' + esc(it.rpeTxt) : '');
     /* Lot 9 : numéro, « 3 × 6 » + pastille de charge, rond à cocher à droite.
        Rond vide = « fait comme prévu » en un geste ; rond plein ou partiel = ouvre l'exercice pour corriger. */
-    var nS = runN(it), idx = x.g.items.indexOf(it) + 1, lgb = ['pct', 'kg', 'reps'].indexOf(it.mode) >= 0;
+    var nS = runNx(x, it), idx = x.g.items.indexOf(it) + 1, lgb = ['pct', 'kg', 'reps'].indexOf(it.mode) >= 0;
     sch = it.mode === 'libre' || (it.plio && it.plio.dos === 'int') ? esc(it.scheme || '') : esc(it.sets) + ' × ' + esc(it.reps) + (it.unit === 's' ? ' s' : '') + (it.side ? ' /côté' : '') + (it.loadNum && it.mode !== 'reps' ? '<span class="ldpill">' + fmtN(it.loadNum) + ' kg</span>' : it.plio ? '<span class="ldpill">' + esc(plInfo(it)) + '</span>' : it.mode === 'reps' ? '<span class="ldpill">PDC</span>' : '') + (it.rpeTxt ? '<span class="rpet">RPE ' + esc(it.rpeTxt) + '</span>' : '');
     var st = !lgb ? '' : raw.skipped ? '<button class="ckc skip" data-a="ex-tog" data-k="' + esc(ek) + '" aria-label="' + esc(it.name) + ' : pas fait. Ouvrir">✕</button>'
       : ss.length >= nS && raw.plan ? '<button class="ckc on" data-a="lg-unplan" data-key="' + esc(x.key) + '" data-ex="' + esc(it.id) + '" aria-pressed="true" aria-label="' + esc(it.name) + ' : fait comme prévu. Toucher pour décocher">' + ICON.check + '</button>'
@@ -2147,6 +2147,17 @@
   var runN = function (it) { return Math.max(1, parseInt(it.sets, 10) || 1); };
   var runLoggable = function (x, it) { return isMuscuInst(x) && ['pct', 'kg', 'reps'].indexOf(it.mode) >= 0; };
   var runRaw = function (x, it) { return ((x.log || {}).ex || {})[it.id] || null; };
+  /* Séries prévues retirées pendant la séance (log.less[exercice]) : rangées à part des séries faites,
+     pour ne jamais créer de fausse performance (ni 0 rep) dans le suivi ni dans l'ajustement des charges */
+  var runLessOf = function (x, it) { return (((x.log || {}).less || {})[it.id] | 0); };
+  var runNx = function (x, it) { return Math.max(1, runN(it) - runLessOf(x, it)); };
+  var runSetLess = function (x, it, v) {
+    var p = x.p; p.logs = p.logs || {};
+    var k = x.w + '|' + x.s.id, lg = Object.assign({}, p.logs[k] || {}), ls = Object.assign({}, lg.less || {});
+    if (v > 0) ls[it.id] = v; else delete ls[it.id];
+    if (Object.keys(ls).length) lg.less = ls; else delete lg.less;
+    p.logs[k] = lg; persist(p);
+  };
   /* ---------- Lot 9 : durée estimée et avancement d'une séance ----------
      Durée estimée d'un exercice = mise en place 45 s + par série (travail + repos).
      Travail : 4 s par répétition (20 s minimum), ou la durée en secondes pour un gainage.
@@ -2164,7 +2175,7 @@
     var rp = parseInt(it.reps, 10) || 8, work = runUnit(it) === 's' ? rp : Math.max(20, rp * 4), rest = it.chain ? 15 : restSec(it.rest);
     return (left == null || left === runN(it) ? 45 : 0) + n * (work + rest);
   };
-  var leftOf = function (x, it) { if (!runLoggable(x, it)) return null; var r = runRaw(x, it); if (r && r.skipped) return 0; return Math.max(0, runN(it) - getSets(r).length); };
+  var leftOf = function (x, it) { if (!runLoggable(x, it)) return null; var r = runRaw(x, it); if (r && r.skipped) return 0; return Math.max(0, runNx(x, it) - getSets(r).length); };
   var estMin = function (sec) { return sec <= 0 ? 0 : Math.max(5, Math.round(sec / 300) * 5); };
   var estSess = function (x, remaining) { return x.g.items.reduce(function (a, it) { return a + estEx(x, it, remaining ? leftOf(x, it) : null); }, 0); };
   var RPE_L = ['', 'Très facile', 'Très facile', 'Facile', 'Modéré', 'Modéré', 'Dur', 'Dur', 'Très dur', 'Très dur', 'Maximal'];
@@ -2176,7 +2187,7 @@
     if (!x || !isMuscuInst(x)) return null;
     var lg = x.log || {}, tot = 0, dn = 0, part = 0, oe = runOpenEnd(x);
     /* Séance libre : pas de nombre de séries prévu, un exercice est fait dès sa première série */
-    x.g.items.forEach(function (it) { if (!runLoggable(x, it)) return; var r = runRaw(x, it); if (r && r.skipped) return; tot++; var k = getSets(r).length; if (k >= (oe ? 1 : runN(it))) dn++; else if (k) part++; });
+    x.g.items.forEach(function (it) { if (!runLoggable(x, it)) return; var r = runRaw(x, it); if (r && r.skipped) return; tot++; var k = getSets(r).length; if (k >= (oe ? 1 : runNx(x, it))) dn++; else if (k) part++; });
     var here = !!(ui.run && ui.run.key === x.key && ui.run.open), past = iso(x.date) < iso(T0), anySet = dn + part > 0;
     /* log.reopen : « Séance faite » décoché à la main → reste en cours même si tout est noté */
     var fin = !!lg.fin || (!lg.reopen && !!lg.done && (past || !anySet || (tot > 0 && dn === tot && !here)));
@@ -2224,7 +2235,7 @@
   var runState = function (x, it) {
     if (!runLoggable(x, it)) return 'info';
     var r = runRaw(x, it); if (r && r.skipped) return 'skip';
-    var n = getSets(r).length; if (runOpenEnd(x)) return n ? 'done' : 'todo'; return n >= runN(it) ? 'done' : n ? 'part' : 'todo';
+    var n = getSets(r).length; if (runOpenEnd(x)) return n ? 'done' : 'todo'; return n >= runNx(x, it) ? 'done' : n ? 'part' : 'todo';
   };
   var runNext = function (x, from) {
     var its = x.g.items, j, st;
@@ -2237,7 +2248,7 @@
   var ssStep = function (x, i) {
     var its = x.g.items, it = its[i]; if (!it || !it.grp) return null;
     var idx = []; its.forEach(function (z, k) { if (z.grp === it.grp) idx.push(k); });
-    var left = function (k) { var r = runRaw(x, its[k]); return !(r && r.skipped) && getSets(r).length < runN(its[k]); };
+    var left = function (k) { var r = runRaw(x, its[k]); return !(r && r.skipped) && getSets(r).length < runNx(x, its[k]); };
     var after = idx.filter(function (k) { return k > i && left(k); }), before = idx.filter(function (k) { return k <= i && left(k); });
     if (after.length) return { j: after[0], rest: false };
     if (before.length) return { j: before[0], rest: true };
@@ -2299,11 +2310,11 @@
       h += '<p class="small t2" style="margin:-6px 0 0">Superset avec ' + esc(mates.join(', ')) + ' · ' + (it.chain ? 'enchaîne sans repos' : 'repos ' + esc(it.rest || '2 min') + ' après cette série') + '</p>'; }
     if (!runLoggable(x, it)) return h + '<p class="t2">' + esc(it.scheme || '') + (it.load ? ' · ' + esc(it.load) : '') + '</p>' + (it.note ? '<p class="small mu">' + esc(it.note) + '</p>' : '') +
       '<div class="runfoot"><button class="btn primary runmain" data-a="run-next">' + ICON.check + 'C’est fait · suivant</button></div>';
-    var ss = getSets(runRaw(x, it)), n = runN(it), isR = it.mode === 'reps', st = runState(x, it), more = ui.run.more === it.id, oe = runOpenEnd(x), un = runUnit(it), lk = (libFind(it.name) || [])[2] || '';
+    var ss = getSets(runRaw(x, it)), n = runNx(x, it), isR = it.mode === 'reps', st = runState(x, it), more = ui.run.more === it.id, oe = runOpenEnd(x), un = runUnit(it), lk = (libFind(it.name) || [])[2] || '';
     var rtx = (it.reps != null ? it.reps : '?') + (un === 's' ? ' s' : it.plio ? ' contacts' : isR || !it.loadNum ? ' reps' : '') + (it.side ? ' par côté' : ''), tgt = !isR && it.loadNum ? fmtN(it.loadNum) + ' kg × ' + rtx : rtx;
     if (oe) h += '<div class="runsub"><span class="runset">Série ' + (ss.length + 1) + '</span><span class="t2">' + (ss.length ? 'Ajoute autant de séries que tu veux, puis « Exercice terminé ».' : 'Note chaque série quand tu la finis : autant que tu veux.') + ' Repos ' + esc(it.rest || '2 min') + '.</span></div>';
     else h += '<div class="runsub"><span class="runset">' + (ui.run.sed && ui.run.sed.ex === it.id && ss[ui.run.sed.j] ? 'Modification · série ' + (ui.run.sed.j + 1) : st === 'skip' ? 'Non fait' : st === 'done' && !more ? n + '/' + n + ' séries faites' : 'Série ' + (ss.length + 1) + ' / ' + Math.max(n, ss.length + 1)) + '</span>' +
-      '<span class="t2">' + (it.test ? esc(it.note || 'Test : 1 essai') + '</span><span class="t2">' : '') + 'Prévu : <b>' + (it.plio && it.plio.dos === 'int' ? esc(it.scheme) : it.test ? '1 essai' + (un === 's' && it.repsPlan ? ' · plafond ' + it.repsPlan + ' s' : '') : esc(it.sets) + ' × ' + esc(tgt)) + '</b>' + (it.rpeTxt ? ' · RPE ' + esc(it.rpeTxt) : '') + ' · repos ' + esc(it.rest || '—') + '</span>' + (it.dblMsg ? '<span class="small dblm">' + esc(it.dblMsg) + '</span>' : '') + '</div>';
+      '<span class="t2">' + (it.test ? esc(it.note || 'Test : 1 essai') + '</span><span class="t2">' : '') + 'Prévu : <b>' + (it.plio && it.plio.dos === 'int' ? esc(it.scheme) : it.test ? '1 essai' + (un === 's' && it.repsPlan ? ' · plafond ' + it.repsPlan + ' s' : '') : (runLessOf(x, it) ? n : esc(it.sets)) + ' × ' + esc(tgt)) + '</b>' + (it.rpeTxt ? ' · RPE ' + esc(it.rpeTxt) : '') + ' · repos ' + esc(it.rest || '—') + '</span>' + (it.dblMsg ? '<span class="small dblm">' + esc(it.dblMsg) + '</span>' : '') + '</div>';
     var lt = runLast(x, it);
     if (lt) {
       var ld = parseISO(lt.d), lkg = num(lt.h.kg, 0), dk = !isR && it.loadNum && lkg ? Math.round((it.loadNum - lkg) * 100) / 100 : null;
@@ -2357,8 +2368,12 @@
         '<span class="sc" aria-hidden="true">' + (z ? (edj ? ICON.pen : ICON.check) : '') + '</span>';
       h += z ? '<li class="srow done' + (edj ? ' edit' : '') + '"><button class="srowb" data-a="run-sed" data-j="' + j + '" aria-label="Modifier la série ' + (j + 1) + '"' + (edj ? ' aria-pressed="true"' : '') + '>' + inner + '</button></li>' : '<li class="srow ' + cls + '">' + inner + '</li>';
     }
-    var foot = (ss.length ? '<button class="btn sm ghost" data-a="run-undo">Annuler la dernière</button>' : '') + (st === 'done' && !more && !oe ? '<button class="btn sm ghost" data-a="run-more">' + ICON.plus + 'Ajouter une série</button>' : '');
-    return '<div class="setlist"><div class="row between"><b class="small">Séries</b><span class="small mu">' + (ss.length ? 'touche une série faite pour la modifier · ' : '') + ss.length + ' / ' + (oe ? ss.length + ' +' : n) + '</span></div><ol aria-label="Séries de ' + esc(it.name) + '">' + h + '</ol>' + (foot ? '<div class="row" style="gap:6px">' + foot + '</div>' : '') + '</div>';
+    var lessN = runLessOf(x, it), canLess = !oe && !editing && st !== 'skip' && n > Math.max(1, ss.length);
+    var foot = (ss.length ? '<button class="btn sm ghost" data-a="run-undo">Annuler la dernière</button>' : '') +
+      (canLess ? '<button class="btn sm ghost" data-a="run-less">Retirer une série prévue</button>' : '') +
+      (lessN && !oe && !editing ? '<button class="btn sm ghost" data-a="run-lessundo">Remettre ' + (lessN > 1 ? 'une série retirée' : 'la série retirée') + '</button>' : '') +
+      (st === 'done' && !more && !oe ? '<button class="btn sm ghost" data-a="run-more">' + ICON.plus + 'Ajouter une série</button>' : '');
+    return '<div class="setlist"><div class="row between"><b class="small">Séries</b><span class="small mu">' + (ss.length ? 'touche une série faite pour la modifier · ' : '') + ss.length + ' / ' + (oe ? ss.length + ' +' : n) + '</span></div><ol aria-label="Séries de ' + esc(it.name) + '">' + h + '</ol>' + (lessN && !oe ? '<p class="small mu" style="margin:6px 0 0">' + runN(it) + ' prévues · ' + lessN + ' retirée' + (lessN > 1 ? 's' : '') + ' pour cette séance</p>' : '') + (foot ? '<div class="row" style="gap:6px;flex-wrap:wrap">' + foot + '</div>' : '') + '</div>';
   };
   /* Débriefing : ce que cette séance change pour la suite. On génère la prochaine séance de travail
      où chaque exercice revient, avec puis sans le suivi de cette séance : la différence est l'effet
@@ -2590,10 +2605,13 @@
           if (ssn.rest) { startTimer(it.rest || '2 min'); tm.label = 'Repos · ensuite ' + nx.grp + nx.gi + ' ' + nx.name; }
           else { tm.end = 0; clearInterval(tm.iv); toast('Enchaîne : ' + nx.grp + nx.gi + ' ' + nx.name); }
           go(ssn.j); break; }
-        if (wasMore || runOpenEnd(x) || getSets(runRaw(x, it)).length < runN(it)) startTimer(it.rest || '2 min');
+        if (wasMore || runOpenEnd(x) || getSets(runRaw(x, it)).length < runNx(x, it)) startTimer(it.rest || '2 min');
         else { var nj = runNext(x, ui.run.exI); if (nj < 0) { if (x.s.extra) startTimer(it.rest || '2 min'); else { tm.end = 0; clearInterval(tm.iv); } go(-1); } else { startTimer(it.rest || '2 min'); tm.label = 'Repos · ensuite ' + x.g.items[nj].name; go(nj); } }
         break;
       case 'run-undo': if (it) { runPush(x, it, null); ui.run.d = null; ui.run.sed = null; } break;
+      case 'run-less': if (it) { var nl = runNx(x, it), dl = getSets(runRaw(x, it)).length; if (runOpenEnd(x) || nl <= Math.max(1, dl)) break;
+          runSetLess(x, it, runLessOf(x, it) + 1); ui.run.d = null; ui.run.more = null; toast(dl >= nl - 1 ? 'Série retirée · exercice terminé' : 'Série prévue retirée'); } break;
+      case 'run-lessundo': if (it && runLessOf(x, it) > 0) { runSetLess(x, it, runLessOf(x, it) - 1); ui.run.d = null; toast('Série remise'); } break;
       case 'run-sed': if (it) { var jj = num(b.getAttribute('data-j'), -1); ui.run.sed = ui.run.sed && ui.run.sed.ex === it.id && ui.run.sed.j === jj ? null : { ex: it.id, j: jj }; ui.run.d = null; ui.run.more = null; } break;
       case 'run-sedx': ui.run.sed = null; ui.run.d = null; break;
       case 'run-setdel': if (it && ui.run.sed && ui.run.sed.ex === it.id) { var dj = ui.run.sed.j; runSetAt(x, it, dj, null); ui.run.sed = null; ui.run.d = null; toast('Série ' + (dj + 1) + ' supprimée'); } break;
@@ -3328,7 +3346,7 @@
         break;
       case 'lg-plan': if (!futureOk(key)) return;
         var xp = findInst(key), exid = b.getAttribute('data-ex');
-        if (xp) { var itp = xp.g.items.filter(function (z) { return z.id === exid; })[0]; if (itp) { var nS = parseInt(itp.sets, 10) || 1, ps = []; for (var q = 0; q < nS; q++) ps.push({ kg: itp.mode === 'reps' ? null : itp.loadNum, reps: itp.repsPlan, rpe: itp.rpePlan }); saveSets(key, exid, ps, true); } }
+        if (xp) { var itp = xp.g.items.filter(function (z) { return z.id === exid; })[0]; if (itp) { var nS = runNx(xp, itp), ps = []; for (var q = 0; q < nS; q++) ps.push({ kg: itp.mode === 'reps' ? null : itp.loadNum, reps: itp.repsPlan, rpe: itp.rpePlan }); saveSets(key, exid, ps, true); } }
         break;
       case 'orm-set':
         var xo = findInst(key), eo = xo ? findEx(xo.p, b.getAttribute('data-ex')) : null, vo = num(b.getAttribute('data-v'));
