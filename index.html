@@ -397,6 +397,69 @@ input.chip{font-size:16px}
 .hcard>button,[data-act="pat"]{min-height:44px}
 .step-val input{min-height:44px}
 .step.sm{gap:4px}.step.sm .step-btn{width:44px}
+/* Profil de performance (repères Praxis) */
+.pf-home{display:grid;grid-template-columns:1fr auto;gap:4px 10px;width:100%;text-align:left;color:var(--ink)}
+.pf-hl{display:flex;flex-direction:column;gap:2px;min-width:0}
+.pf-big{font-family:"Barlow Condensed",sans-serif;font-size:var(--fs-xl);font-weight:700;line-height:1.05}
+.pf-sub{font-size:var(--fs-cap);color:var(--mute);line-height:1.4}
+.pf-hr{width:120px;align-self:center}
+.pf-wk{grid-column:1/-1;display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.pf-chips{display:flex;flex-wrap:wrap;gap:6px}
+.pf-chip{font-size:var(--fs-cap);font-weight:700;padding:5px 10px;border-radius:999px;background:var(--sunk);border:1px solid var(--line)}
+.pf-go{grid-column:1/-1;margin-top:8px;font-size:var(--fs-sm);font-weight:700;color:var(--aqua);min-height:24px}
+.pf-rc{padding:10px 10px 14px}
+.pf-leg{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;font-size:var(--fs-cap);color:var(--mute);margin-top:4px}
+.pf-leg i{display:inline-block;width:18px;height:0;border-top:2.4px solid var(--aqua);vertical-align:middle;margin-right:6px}
+.pf-leg i.o{border-top:2px dashed var(--mute)}
+.pf-goal{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.pf-goal .seg{display:flex}
+.pf-goal .seg button{flex:1}
+.pf-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.pf-stats div{background:var(--sunk);border:1px solid var(--line);border-radius:14px;padding:9px 2px;text-align:center}
+.pf-stats b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:var(--fs-num);line-height:1.1}
+.pf-stats span{font-size:var(--fs-cap);color:var(--mute)}
+.pf-lim{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.pf-lim:first-of-type{border-top:0}
+.pf-lim b{font-size:var(--fs-md)}
+.pf-p{font-size:var(--fs-sm);color:var(--mute);line-height:1.45;margin-top:2px}
+.pf-lab{flex:none;font-size:var(--fs-cap);font-weight:800;padding:3px 8px;border-radius:8px;height:fit-content;min-width:30px;text-align:center}
+.pf-P1{background:var(--lava);color:var(--onacc)}.pf-P2{background:var(--melon);color:var(--onacc)}.pf-P3{background:var(--aqua);color:var(--onacc)}
+.pf-M{border:1px solid var(--orchid);color:var(--orchid)}.pf-Q{border:1px solid var(--mute);color:var(--mute)}
+.pf-note{font-size:var(--fs-cap);color:var(--mute);line-height:1.5;margin-top:8px}
+.pf-sh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;width:100%;min-height:44px;padding:14px 4px 6px;color:var(--ink);text-align:left}
+.pf-sh b{font-size:var(--fs-lg)}
+.pf-sh span{font-size:var(--fs-sm);color:var(--mute);white-space:nowrap}
+.pf-sec{padding:4px 16px}
+.pf-row{padding:10px 0 12px;border-top:1px solid var(--line)}
+.pf-row:first-child{border-top:0}
+.pf-rh{display:flex;justify-content:space-between;gap:10px;width:100%;min-height:44px;text-align:left;color:var(--ink);align-items:flex-start}
+.pf-rn{display:flex;flex-direction:column;gap:2px;min-width:0}
+.pf-rn b{font-size:var(--fs-md)}
+.pf-rn span{font-size:var(--fs-cap);color:var(--mute);line-height:1.4}
+.pf-rv{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none;text-align:right}
+.pf-rv b{font-size:var(--fs-lg)}
+.pf-pill{display:inline-block;font-size:var(--fs-cap);font-weight:800;padding:2px 8px;border-radius:999px;border:1px solid;white-space:nowrap}
+.pf-add{font-size:var(--fs-cap);font-weight:700;color:var(--aqua)}
+.pf-lad{position:relative;height:6px;background:var(--track);border-radius:4px;margin:12px 22px 38px 0}
+.pf-lad i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+.pf-tk{position:absolute;top:-4px;width:2px;height:14px;background:var(--mute);transform:translateX(-1px)}
+.pf-tl{position:absolute;top:13px;transform:translateX(-50%);font-size:12px;color:var(--mute);text-align:center;line-height:1.2;white-space:nowrap}
+.pf-tl b{display:block;color:var(--ink);font-weight:700}
+.pf-me{position:absolute;top:-5px;width:16px;height:16px;border-radius:50%;background:var(--card);border:3px solid;transform:translateX(-8px)}
+.pf-rel{font-size:var(--fs-cap);color:var(--mute);line-height:1.5}
+.pf-rel b{color:var(--ink)}
+.pf-ent{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.pf-inrow{display:flex;gap:8px;align-items:stretch}
+.pf-log{flex:none;width:auto;padding:0 18px;margin:0}
+.pf-hist{list-style:none;margin:10px 0 4px;padding:0;display:flex;flex-direction:column;gap:2px}
+.pf-hist li{display:flex;justify-content:space-between;font-size:var(--fs-cap);color:var(--mute)}
+.pf-gate{padding:10px 0;border-top:1px solid var(--line)}
+.pf-gate:first-child{border-top:0}
+.pf-gh{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:var(--fs-md)}
+.pf-gr{display:flex;justify-content:space-between;gap:10px;width:100%;min-height:44px;align-items:center;text-align:left;font-size:var(--fs-sm);color:var(--mute)}
+.pf-gv{flex:none;white-space:nowrap}
+.pf-gv b{color:var(--ink)}
+.pf-ok{color:var(--orchid);font-weight:800}.pf-ko{color:var(--lava);font-weight:800}.pf-uk{color:var(--mute);font-weight:800}
 </style>
 </head>
 <body>
@@ -506,7 +569,7 @@ const fx=(n,d=1)=>Number(n).toFixed(d).replace(".",",");
 const fr=n=>String(n).replace(".",",");
 /* Version de l'app : doit être identique au nom du cache dans sw.js (vérifié par tests/version.js).
    Quand elle change, une copie complète des données est gardée sur l'appareil avant la mise à jour. */
-const APP_VERSION="msc-v116";
+const APP_VERSION="msc-v117";
 const BKEY="cf-backups",VKEY="cf-version";
 const OLDKEYS=["cf-progres-v7","cf-progres-v6","cf-progres-v5","cf-progres-v4","cf-progres-v3"];
 
@@ -1109,6 +1172,7 @@ function vProgres(calOnly){
      sinon elle est dans « Douleur », à un geste, comme les autres analyses. */
   if(painAlert())h+=painCard();
   h+=keepCard(ms);
+  h+=pfHomeCard();
   h+=`</div>`;   /* le conteneur d'accueil se referme ici : les sections
                     suivantes ouvrent chacune le leur, sinon les marges s'ajoutent */
   h+=exploreCard(ms);
@@ -1147,6 +1211,310 @@ function exploreCard(ms){
  if(zones.length)r+=row("psub","douleur","Douleur",painAlert()?"À surveiller":"RAS","4 dernières semaines");
  if(pat)r+=row("psub","travail","Ce que tu travailles","Équilibre","familles de mouvements");
  return r?`<div class="pane" style="padding-bottom:0"><div class="sect">Explorer</div><div class="xts">${r}</div></div>`:""}
+/* ══════════ PROFIL DE PERFORMANCE ══════════
+   Repères Praxis Training Systems (« The Intermediate to Rx Roadmap », 2e éd. nov. 2026,
+   et KPI Benchmark Tracker). Trois niveaux : Int (intermédiaire), Rx (Rx compétitif), Élite.
+   Chaque critère se remplit tout seul depuis les séances (1RM estimée, séries enchaînées,
+   rameur, course, benchmarks) ou par un test noté à la main, rangé dans S.tests["kpi:<id>"]
+   (même historique daté que les tests de niveau : synchronisé et fusionné de la même façon).
+   Rien n'est calculé côté serveur. */
+const PF_AX=[["force","Force"],["halt","Haltéro"],["gstr","Gym stricte"],["gdyn","Gym dyn."],["moteur","Moteur"]];
+const PF_AXL={force:"Force",halt:"Haltéro",gstr:"Gymnastique stricte",gdyn:"Gymnastique dynamique",moteur:"Moteur",sport:"Benchmarks"};
+const PF_LV=["Int","Rx","Élite"];
+/* k : kg (1RM) · tot (1RM poids de corps inclus, repères en × PdC) · reps · s · m · cal · t (temps en s, plus bas = mieux) · pct (plus bas = mieux)
+   m / f : repères homme / femme [Int, Rx, Élite] (Int seul quand Praxis ne donne que celui-là)
+   bw : lignes relatives au poids de corps · sqL : lignes en % du back squat · sq : repère d'équilibre Praxis (% du squat, niveau Int)
+   src : d'où vient la valeur automatique */
+const PF=[
+ {id:"back-squat",n:"Back Squat",ax:"force",k:"kg",m:[130,170,205],f:[88,115,140],bw:{m:[1.40,1.70,2.00],f:[1.25,1.55,1.85]},src:{lift:"back-squat"}},
+ {id:"front-squat",n:"Front Squat",ax:"force",k:"kg",m:[110,145,175],f:[75,95,118],bw:{m:[1.19,1.45,1.70],f:[1.06,1.32,1.57]},sq:85,src:{lift:"front-squat"}},
+ {id:"deadlift",n:"Deadlift",ax:"force",k:"kg",m:[165,209,250],f:[110,142,170],bw:{m:[1.75,2.13,2.50],f:[1.56,1.94,2.31]},sq:125,src:{lift:"deadlift"}},
+ {id:"strict-press",n:"Strict Press",ax:"force",k:"kg",m:[58,79,98],f:[39,50,61],bw:{m:[.65,.80,1.00],f:[.60,.77,.90]},src:{lift:"strict-press"}},
+ {id:"bench",n:"Bench Press",ax:"force",k:"kg",m:[91],f:null,sq:70,src:{lift:"bench"}},
+ {id:"thruster",n:"Thruster",ax:"force",k:"kg",m:[78],f:null,sq:60,src:{lift:"thruster"}},
+ {id:"wpu",n:"Weighted Pull-Up",d:"1RM, poids de corps inclus",ax:"force",k:"tot",xbw:{m:[1.25,1.50,1.50],f:[1.10,1.30,1.50]},src:{tot:"pull-up"}},
+ {id:"wdip",n:"Weighted Dip",d:"1RM, poids de corps inclus",ax:"force",k:"tot",xbw:{m:[1.25,1.50,1.50],f:[1.10,1.30,1.50]},src:{tot:"ring-dip"}},
+ {id:"snatch",n:"Snatch",ax:"halt",k:"kg",m:[78,102,125],f:[50,70,85],sqL:[50,60,65],src:{lift:"snatch"}},
+ {id:"clean-jerk",n:"Clean & Jerk",ax:"halt",k:"kg",m:[100,130,155],f:[65,90,105],sqL:[65,70,75],src:{lift:"clean-jerk"}},
+ {id:"power-clean",n:"Power Clean",ax:"halt",k:"kg",m:[85],f:null,sq:61,src:{lift:"power-clean"}},
+ {id:"power-snatch",n:"Power Snatch",ax:"halt",k:"kg",m:[70],f:null,sq:44,src:{lift:"power-snatch"}},
+ {id:"spu",n:"Strict Pull-Ups",d:"enchaînés",ax:"gstr",k:"reps",m:[8,18,30],f:[5,12,20],src:{ub:"pull-up",lv:6}},
+ {id:"spu5",n:"Strict Pull-Ups",d:"total en 5 min",ax:"gstr",k:"reps",m:[30],f:null},
+ {id:"shspu",n:"Strict HSPU",d:"enchaînés",ax:"gstr",k:"reps",m:[5,20,35],f:[5,20,35],src:{ub:"hspu",lv:4}},
+ {id:"shspu5",n:"Strict HSPU",d:"total en 5 min",ax:"gstr",k:"reps",m:[25],f:null},
+ {id:"lsit",n:"L-Sit",d:"tenue",ax:"gstr",k:"s",m:[10,30,60],f:[10,30,60]},
+ {id:"khspu",n:"Kipping HSPU",d:"enchaînés",ax:"gdyn",k:"reps",m:[20],f:null,src:{ub:"hspu",lv:3}},
+ {id:"c2b",n:"Chest-to-Bar",d:"enchaînés",ax:"gdyn",k:"reps",m:[10,25,50],f:[10,25,50],src:{ub:"c2b",lv:1}},
+ {id:"t2b",n:"Toes-to-Bar",d:"enchaînés",ax:"gdyn",k:"reps",m:[15,30,50],f:[15,30,50],src:{ub:"t2b",lv:2}},
+ {id:"bmu",n:"Bar Muscle-Up",d:"enchaînés",ax:"gdyn",k:"reps",m:[1,10,30],f:[0,5,30],src:{ub:"bmu",lv:2}},
+ {id:"rmu",n:"Ring Muscle-Up",d:"enchaînés",ax:"gdyn",k:"reps",m:[1,5,20],f:[0,3,12],src:{ub:"rmu",lv:2}},
+ {id:"hsw",n:"Handstand Walk",d:"d'une traite",ax:"gdyn",k:"m",m:[7.5,15,30],f:[7.5,15,30],src:{ub:"handstand-walk",lv:2}},
+ {id:"du",n:"Double-Unders",d:"enchaînés",ax:"gdyn",k:"reps",m:[50,100,200],f:[50,100,200],src:{ub:"du",lv:2}},
+ {id:"row2k",n:"Row 2 000 m",ax:"moteur",k:"t",m:[450,420,400],f:[510,480,450],src:{row:2000}},
+ {id:"row5k",n:"Row 5 000 m",ax:"moteur",k:"t",m:[1200,1125,1065],f:[1380,1290,1200],src:{row:5000}},
+ {id:"bike10",n:"Assault / Echo Bike",d:"calories en 10 min",ax:"moteur",k:"cal",m:[150,175,200],f:[100,120,140]},
+ {id:"mile",n:"Course 1 mile",d:"1,6 km",ax:"moteur",k:"t",m:[440,375,330],f:[480,420,370],src:{run:1.609}},
+ {id:"run5k",n:"Course 5 km",ax:"moteur",k:"t",m:[1500,1260,1140],f:[1650,1410,1260],src:{run:5}},
+ {id:"o231",n:"Open 23.1",d:"chipper jusqu'aux ring MU",ax:"sport",k:"reps",m:[180],f:null},
+ {id:"o123",n:"Open 12.3",d:"AMRAP 18 min",ax:"sport",k:"reps",m:[246],f:null},
+ {id:"o212",n:"Open 21.2",d:"DB snatch + burpees",ax:"sport",k:"t",m:[1140],f:null},
+ {id:"grace",n:"Grace",d:"30 C&J à 61 / 43 kg",ax:"sport",k:"t",m:[300],f:null,src:{wod:"grace"}},
+ {id:"fran",n:"Fran",d:"21-15-9 thruster + pull-up",ax:"sport",k:"t",m:[300],f:null,src:{wod:"fran"}},
+ {id:"sn25",n:"25 snatchs à 77 %",d:"du 1RM, pour le temps",ax:"sport",k:"t",m:[450],f:null},
+ {id:"lactic",n:"Répétitions lactiques",d:"baisse entre les efforts",ax:"sport",k:"pct",m:[20],f:null}
+];
+const PF_ID=Object.fromEntries(PF.map(K=>[K.id,K]));
+/* Portes d'accès : prérequis Praxis pour commencer à apprendre un skill pas encore acquis.
+   Un critère renvoie à un autre indicateur (ref), à une charge relative au poids de corps
+   (xbw, sur la valeur de ref) ou à un test propre noté à la main (id g-…). */
+const PF_GI={
+ "g-c2bs":{n:"5 Chest-to-Bar stricts",k:"reps",need:5,src:{ub:"c2b",lv:2}},
+ "g-wpu":{n:"Weighted pull-up à PdC +33 %",ref:"wpu",xbw:1.33},
+ "g-tuck":{n:"5 tuck lever raises",k:"reps",need:5},
+ "g-hollow":{n:"Hollow hold 60 s",k:"s",need:60,src:{ub:"hollow",lv:null}},
+ "g-rdip":{n:"5 dips stricts aux anneaux, avec pause",k:"reps",need:5},
+ "g-dipbot":{n:"Tenue en bas du dip, 30 s",k:"s",need:30},
+ "g-ringsup":{n:"Support aux anneaux, 30 s",k:"s",need:30},
+ "g-wdip":{n:"Weighted dip à PdC +33 %",ref:"wdip",xbw:1.33},
+ "g-lsit":{n:"L-sit 10 s",ref:"lsit",need:10},
+ "g-t2bh":{n:"10 demi-T2B stricts (moitié basse)",k:"reps",need:10},
+ "g-t2bs":{n:"1 T2B strict complet (5 visés)",k:"reps",need:1},
+ "g-sp70":{n:"Strict press à 70 % du PdC",ref:"strict-press",xbw:.70},
+ "g-hang":{n:"Suspension à un bras, 30 s chaque côté",k:"s",need:30}
+};
+const PF_GATE=[
+ {id:"c2b",n:"Chest-to-Bar",own:"c2b",req:["g-c2bs","g-wpu"]},
+ {id:"bmu",n:"Bar Muscle-Up",own:"bmu",req:["g-tuck","g-hollow"]},
+ {id:"rmu",n:"Ring Muscle-Up",own:"rmu",req:["g-c2bs","g-wpu","g-rdip","g-dipbot","g-ringsup","g-wdip"]},
+ {id:"t2b",n:"Toes-to-Bar",own:"t2b",req:["g-lsit","g-t2bh","g-t2bs"],skill:"ttb"},
+ {id:"shspu",n:"HSPU strict",own:"shspu",req:["g-sp70"]},
+ {id:"grip",n:"Grip, pour tout le travail suspendu",req:["g-hang"]}
+];
+/* Causes communes : deux faiblesses qui ont la même origine reçoivent un seul plan */
+const PF_FAM=[
+ {id:"jambes",t:"Force des jambes",ks:["back-squat","front-squat","deadlift","thruster"],lead:"back-squat",base:1},
+ {id:"tirage",t:"Force de tirage",ks:["wpu","spu","spu5","c2b","bmu","rmu"],lead:"wpu",base:1},
+ {id:"poussee",t:"Strict press et HSPU",ks:["strict-press","bench","wdip","shspu","shspu5","khspu"],lead:"strict-press",base:1,note:"Même problème, un seul plan."},
+ {id:"tech",t:"Technique d'haltéro",ks:["snatch","clean-jerk"],tech:true},
+ {id:"gainage",t:"Gainage et toes-to-bar",ks:["t2b","lsit"]},
+ {id:"equil",t:"Handstand walk",ks:["hsw"]},
+ {id:"corde",t:"Double-unders",ks:["du"]},
+ {id:"moteur",t:"Moteur",ks:["row2k","row5k","bike10","mile","run5k"]}
+];
+const pfLow=K=>K.k==="t"||K.k==="pct";
+/* 1RM : formule de l'app (Epley sur répétitions + réserve), sauf une répétition sans réserve, qui vaut la charge soulevée */
+const pf1rm=(w,r,d)=>w>0&&r===1&&rirOf(d)===0?w:e1rm(w,r,d);
+const pfSex=()=>S.profile&&S.profile.sex==="f"?"f":"m";
+const pfBw=()=>S.profile&&Number.isFinite(S.profile.bw)&&S.profile.bw>0?S.profile.bw:null;
+/* Repères du critère pour ce profil, ou null (aucun repère publié, ou poids de corps inconnu) */
+function pfLv(K,sx,bw){if(K.xbw)return bw?K.xbw[sx].map(x=>Math.round(x*bw*10)/10):null;return K[sx]||null}
+const pfGe=(v,t,low)=>low?v<=t:v>=t;
+/* Note sur l'échelle des niveaux : 0 → 1 jusqu'à Int, 1 → 2 jusqu'à Rx, 2 → 3 jusqu'à Élite.
+   Plafonnée au dernier repère connu. Deux repères égaux (Rx = Élite) : atteindre l'un vaut l'autre. */
+function pfScore(v,a,low){if(v==null||!a||!a.length)return null;
+ if(!pfGe(v,a[0],low))return low?(v>0?Math.min(1,a[0]/v):0):(a[0]>0?Math.max(0,Math.min(1,v/a[0])):0);
+ let i=0;while(i+1<a.length&&pfGe(v,a[i+1],low))i++;
+ if(i+1>=a.length)return a.length;
+ const f=low?(a[i]-v)/(a[i]-a[i+1]):(v-a[i])/(a[i+1]-a[i]);
+ return i+1+Math.max(0,Math.min(1,f))}
+/* Rayon relatif d'une note : Int au milieu, Rx aux trois quarts, Élite au bord */
+const pfRad=s=>s<=1?.5*s:s<=2?.5+.25*(s-1):.75+.25*Math.min(s-2,1);
+/* Valeur automatique tirée des séances (CrossFit, plan, séances libres) jusqu'à la date « upto » incluse */
+function pfAuto(src,bw,upto){if(!src)return null;let b=null;const ok=d=>!upto||d<=upto,low=!!(src.row||src.run||src.wod);
+ const take=(v,d)=>{if(v==null||!(v>0)||!ok(d))return;if(!b||(low?v<b.v:v>b.v))b={v,d}};
+ if(src.lift)eachSet(src.lift,(x,s)=>take(pf1rm(x.weight,x.reps,x.diff),s.date));
+ else if(src.tot){if(!bw)return null;eachSet(src.tot,(x,s)=>{if(x.weight>0)take(pf1rm(bw+x.weight,x.reps,x.diff),s.date)})}
+ else if(src.ub)eachSet(src.ub,(x,s)=>{if(x.weight)return;if(src.lv!=null&&(x.level==null||x.level<src.lv))return;take(x.reps||0,s.date)});
+ else if(src.row)eachSet("row",(x,s)=>{if(x.dist===src.row&&x.secs>0)take(x.secs,s.date)});
+ else if(src.run)runLogs().forEach(r=>{const km=+r.km,dur=+r.dur;if(!(km>0&&(dur>0||r.pace>0)))return;
+   if(km>=src.run*.99&&km<=src.run*1.06)take(Math.round(r.pace>0?r.pace*60*src.run:dur*60*src.run/km),r.date)});
+ else if(src.wod)S.sessions.forEach(s=>(s.metcons||[]).forEach(mc=>{const r=mc.res||{};
+   if(String(mc.name||"").trim().toLowerCase()===src.wod&&mc.rx&&r.mode==="time"&&r.secs>0)take(r.secs,s.date)}));
+ return b}
+/* Meilleur test noté à la main jusqu'à « upto » */
+function pfMan(id,low,upto){let b=null;((S.tests||{})["kpi:"+id]||[]).forEach(e=>{if(!(e.v>0)||(upto&&e.d&&e.d>upto))return;
+ if(!b||(low?e.v<b.v:e.v>b.v))b={v:e.v,d:e.d}});return b}
+function pfVal(K,bw,upto){const low=pfLow(K),a=pfAuto(K.src,bw,upto),m=pfMan(K.id,low,upto);
+ if(!a&&!m)return null;if(!a)return{...m,man:true};if(!m)return{...a,man:false};
+ return(low?m.v<=a.v:m.v>=a.v)?{...m,man:true}:{...a,man:false}}
+const pfR=v=>Math.round(v*2)/2;
+/* Part du niveau Int : arrondie vers le bas, pour ne jamais afficher 100 % sans l'avoir atteint */
+const pfPct=x=>Math.floor(x*100+1e-9)+" %";
+function pfFmt(K,v){if(v==null)return"—";const k=K.k;
+ if(k==="t"){const s=Math.round(v),m=Math.floor(s/60);return m+":"+String(s%60).padStart(2,"0")}
+ if(k==="kg"||k==="tot")return fr(pfR(v))+" kg";
+ if(k==="s")return fr(Math.round(v))+" s";if(k==="m")return fr(Math.round(v*10)/10)+" m";
+ if(k==="cal")return Math.round(v)+" cal";if(k==="pct")return fr(Math.round(v))+" %";
+ return Math.round(v)+" rep"+(Math.round(v)>1?"s":"")}
+const pfX=v=>fx(v,2);
+/* Calcul complet, mémorisé : il ne change qu'avec les données, le profil ou l'objectif */
+let pfCache=null,pfKey=null;
+function pfGoalPref(){try{const g=localStorage.getItem("cf-pf-goal");return g==="0"||g==="1"||g==="2"?+g:null}catch(e){return null}}
+function pfData(){const sx=pfSex(),bw=pfBw(),gp=pfGoalPref();
+ const key=[msKeyNow(),TODAY,sx,bw,gp,JSON.stringify((S.tests||{})),runLogs().length].join("|");
+ if(pfCache&&pfKey===key)return pfCache;
+ const old=dShift(TODAY,-91);
+ const rows=PF.map(K=>{const lv=pfLv(K,sx,bw),low=pfLow(K),val=pfVal(K,bw,null),pv=pfVal(K,bw,old);
+  return{K,lv,low,val,v:val?val.v:null,sc:lv&&val?pfScore(val.v,lv,low):null,psc:lv&&pv?pfScore(pv.v,lv,low):null,pv:pv?pv.v:null}});
+ const R=Object.fromEntries(rows.map(r=>[r.K.id,r]));
+ const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+ const axes=PF_AX.map(([id,l])=>{const rs=rows.filter(r=>r.K.ax===id&&r.lv);
+  return{id,l,sc:avg(rs.filter(r=>r.sc!=null).map(r=>r.sc)),psc:avg(rs.filter(r=>r.psc!=null).map(r=>r.psc)),n:rs.filter(r=>r.sc!=null).length,N:rs.length}});
+ const filled=axes.filter(a=>a.sc!=null),overall=avg(filled.map(a=>a.sc));
+ const auto=overall==null?0:Math.max(0,Math.min(2,Math.floor(overall)));
+ const goal=gp==null?auto:gp;
+ rows.forEach(r=>{if(!r.lv){r.st=null;return}const ti=Math.min(goal,r.lv.length-1),t=r.lv[ti];r.ti=ti;r.t=t;
+  if(r.v==null){r.st=null;return}
+  r.prog=r.low?(r.v>0?Math.min(1,t/r.v):0):(t>0?Math.min(1,r.v/t):1);
+  r.st=pfGe(r.v,t,r.low)?"met":(r.low?r.v<=t*1.1:r.v>=t*.9)?"close":"gap"});
+ const radar=rows.filter(r=>r.K.ax!=="sport"&&r.lv);
+ const cnt={met:0,close:0,gap:0};radar.forEach(r=>{if(r.st)cnt[r.st]++});
+ pfCache={sx,bw,rows,R,axes,overall,goal,auto:gp==null,cnt,tested:radar.filter(r=>r.v!=null).length,total:radar.length,
+  lecture:pfLecture(R,goal,bw,axes),gates:pfGates(R,bw)};pfKey=key;return pfCache}
+/* Lecture : causes classées de la plus éloignée de l'objectif à la plus proche.
+   P1 = limiteur principal, P2, P3 ; M = déjà au niveau ; ? = domaine jamais testé. */
+function pfLecture(R,goal,bw,axes){const out=[],bs=R["back-squat"];
+ PF_FAM.forEach(F=>{let ps=[],ev="",worst=null;
+  if(F.tech){if(!bs||bs.v==null)return;
+   F.ks.forEach(id=>{const r=R[id],L=r.K.sqL;if(r.v==null||!L)return;const ti=Math.min(goal,L.length-1),pc=r.v/bs.v*100,p=Math.min(1,pc/L[ti]);
+    ps.push(p);if(!worst||p<worst.p)worst={p,pc,line:L[ti],ti,n:r.K.id==="snatch"?"Arraché":"Épaulé-jeté"}});
+   if(worst)ev=`${worst.n} à ${Math.round(worst.pc)} % de ton squat (ligne ${PF_LV[worst.ti]} ${worst.line} %). Indice à vérifier en vidéo, pas une certitude.`}
+  else{F.ks.forEach(id=>{const r=R[id];if(!r||r.prog==null)return;ps.push(r.prog);if(!worst||r.prog<worst.prog)worst=r});
+   /* Le mouvement de référence de la cause parle mieux que le plus faible, s'il est renseigné et sous l'objectif */
+   if(F.lead&&R[F.lead]&&R[F.lead].prog!=null&&R[F.lead].prog<1)worst=R[F.lead];
+   if(worst){const K=worst.K;
+    const other=F.ks.map(id=>R[id]).filter(r=>r&&r!==worst&&r.prog!=null&&r.prog<1).sort((a,b)=>a.prog-b.prog)[0];
+    if(K.bw&&bw&&worst.lv){const L=K.bw[pfSex()],ti=Math.min(goal,L.length-1),x=worst.v/bw;
+     ev=`${K.n} à ${pfX(x)} × PdC (ligne ${PF_LV[ti]} ${pfX(L[ti])}).`+(x>=L[ti]&&worst.v<worst.t?" Fort pour ton gabarit, mais la charge reste sous le repère : prendre du muscle fait partie de la réponse.":"")}
+    else if(K.k==="tot"&&bw)ev=`${K.n} à ${pfX(worst.v/bw)} × PdC, ${pfFmt(K,worst.t)} visés.`;
+    else ev=`${K.n}${K.d?" ("+K.d+")":""} : ${pfFmt(K,worst.v)} pour ${pfFmt(K,worst.t)} visés.`;
+    if(other&&F.lead)ev+=` Aussi : ${other.K.n}${other.K.d?" "+other.K.d:""} à ${pfFmt(other.K,other.v)} pour ${pfFmt(other.K,other.t)}.`;
+    if(F.id==="jambes")ev+=" Le front squat, l'épaulé et l'arraché en dépendent.";
+    if(F.note)ev+=" "+F.note}}
+  if(!ps.length)return;
+  const p=ps.reduce((a,b)=>a+b,0)/ps.length;
+  /* Règle 1 de Praxis : les skills reposent sur la force. À écart voisin, la force de base passe devant. */
+  out.push({id:F.id,t:F.t,ev,p,rk:p-(F.base?.1:0)})});
+ const todo=out.filter(x=>x.p<1).sort((a,b)=>a.rk-b.rk),keep=out.filter(x=>x.p>=1);
+ const L=todo.slice(0,3).map((x,i)=>({...x,lab:"P"+(i+1)}));
+ const unk=axes.filter(a=>a.n===0).map(a=>PF_AXL[a.id].toLowerCase());
+ return{L,keep:keep.map(x=>x.t),unk,all:out}}
+/* État d'une porte : critères remplis, manquants ou inconnus. Rien n'est affiché pour un skill acquis. */
+function pfGates(R,bw){
+ const item=id=>{const G=PF_GI[id];let need=G.need,v=null,k=G.k||"reps",man=false;
+  if(G.ref){const r=R[G.ref];k=r.K.k;v=r.v;if(G.xbw){need=bw?Math.round(G.xbw*bw*10)/10:null}}
+  else{const a=pfAuto(G.src,bw,null),m=pfMan(id,false,null);const best=[a,m].filter(Boolean).sort((x,y)=>y.v-x.v)[0];
+   if(best){v=best.v;man=best===m}}
+  const st=v==null||need==null?"unk":v>=need?"ok":"ko";
+  return{id,G,need,v,k,st,man,edit:!G.ref}};
+ const owned=g=>g.own&&R[g.own]&&R[g.own].v!=null&&R[g.own].v>=1;
+ const hang=["c2b","bmu","rmu","t2b"].some(id=>!(R[id]&&R[id].v>=1));
+ return PF_GATE.filter(g=>g.own?!owned(g):hang).map(g=>{const its=g.req.map(item);
+  return{...g,its,pass:its.every(x=>x.st==="ok")}})}
+/* Texte du niveau global, à partir d'une note 0 → 3 */
+function pfLvTxt(s){if(s==null)return"—";if(s<1)return pfPct(s)+" du niveau Int";
+ if(s>=3)return"Élite";const i=Math.floor(s);return PF_LV[i-1]+" atteint · "+pfPct(s-i)+" vers "+PF_LV[i]}
+/* ── Radar ── */
+function pfRadar(D,size,lab){const c=size/2,R0=size*(lab?.29:.42),n=PF_AX.length;
+ const pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[c+R0*r*Math.cos(a),c+R0*r*Math.sin(a)]};
+ const poly=f=>D.axes.map((a,i)=>pt(i,f(a)).map(z=>z.toFixed(1)).join(",")).join(" ");
+ let s=`<svg viewBox="0 0 ${size} ${size}" width="100%" style="max-width:${size}px;display:block;margin:0 auto" role="img" aria-label="Radar de performance : ${D.axes.map(a=>a.l+" "+(a.sc==null?"à tester":pfLvTxt(a.sc))).join(", ")}">`;
+ [[1,1.6],[.75,1.1],[.5,1.6]].forEach(([k,w])=>{s+=`<polygon points="${D.axes.map((a,i)=>pt(i,k).map(z=>z.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="${k===.5?"var(--mute)":"var(--line)"}" stroke-width="${w}"/>`});
+ D.axes.forEach((a,i)=>{const[x,y]=pt(i,1);s+=`<line x1="${c}" y1="${c}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--line)"/>`});
+ if(lab)[[.5,"INT"],[.75,"RX"],[1,"ÉLITE"]].forEach(([k,t])=>{const[x,y]=pt(0,k);s+=`<text x="${(x+5).toFixed(1)}" y="${(y+13).toFixed(1)}" font-size="12" font-weight="700" fill="var(--mute)">${t}</text>`});
+ if(lab&&D.axes.some(a=>a.psc!=null&&a.sc!=null&&Math.abs(a.psc-a.sc)>.005))
+  s+=`<polygon points="${poly(a=>pfRad(a.psc||0))}" fill="none" stroke="var(--mute)" stroke-width="1.6" stroke-dasharray="4 4"/>`;
+ s+=`<polygon points="${poly(a=>pfRad(a.sc||0))}" fill="var(--aqua)" fill-opacity=".24" stroke="var(--aqua)" stroke-width="${lab?2.4:2}" stroke-linejoin="round"/>`;
+ D.axes.forEach((a,i)=>{if(a.sc==null)return;const[x,y]=pt(i,pfRad(a.sc));s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${lab?4:3}" fill="var(--aqua)"/>`});
+ if(lab)D.axes.forEach((a,i)=>{let[x,y]=pt(i,1.2);const anc=x>c+5?"start":x<c-5?"end":"middle";if(i===0)y-=8;
+  s+=`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${anc}" font-size="13.5" font-weight="700" fill="${a.sc!=null?"var(--ink)":"var(--mute)"}">${esc(a.l)}</text>`+
+   `<text x="${x.toFixed(1)}" y="${(y+16).toFixed(1)}" text-anchor="${anc}" font-size="12" font-weight="600" fill="${a.sc!=null?"var(--aqua)":"var(--mute)"}">${a.sc==null?"à tester":a.sc>=3?"Élite":a.sc>=1?PF_LV[Math.floor(a.sc)-1]:pfPct(a.sc)}</text>`});
+ return s+`</svg>`}
+const PF_STC={met:["Atteint","var(--orchid)"],close:["Proche","var(--melon)"],gap:["Écart","var(--lava)"]};
+/* Carte d'accueil (Progrès) : radar réduit, niveau global, trois points faibles */
+function pfHomeCard(){let D;try{D=pfData()}catch(e){return""}
+ if(!D.tested&&!S.sessions.length)return"";
+ const weak=D.rows.filter(r=>r.K.ax!=="sport"&&r.st&&r.st!=="met").sort((a,b)=>a.prog-b.prog).slice(0,3);
+ return`<button class="card pf-home" data-act="psub" data-v="perf" aria-label="Ouvrir le profil de performance">
+  <span class="pf-hl"><span class="eyebrow">Profil athlète</span>
+  <b class="pf-big">${D.overall==null?"À tester":D.overall<1?pfPct(D.overall):D.overall>=3?"Élite":PF_LV[Math.floor(D.overall)-1]}</b>
+  <span class="pf-sub">${D.overall==null?"Note un premier test ou une séance de force":D.overall<1?"du niveau Intermédiaire":pfLvTxt(D.overall).split(" · ")[1]||"au niveau Élite"} · ${D.tested}/${D.total} tests</span></span>
+  <span class="pf-hr">${pfRadar(D,120,false)}</span>
+  ${weak.length?`<span class="pf-wk"><span class="pf-sub">À travailler en priorité</span><span class="pf-chips">${weak.map(r=>`<span class="pf-chip">${esc(r.K.n)} ${pfPct(r.prog)}</span>`).join("")}</span></span>`:""}
+  <span class="pf-go">Voir mon profil de performance ›</span></button>`}
+/* Échelle Int → Rx → Élite d'un critère, avec la position de l'athlète */
+function pfLadder(r){const lv=r.lv,low=r.low,col=r.st?PF_STC[r.st][1]:"var(--mute)";
+ const vals=lv.concat(r.v!=null?[r.v]:[]);
+ const one=lv.length===1&&r.v==null;let lo,hi;if(low){hi=Math.max(...vals)*(one?1.4:1.08);lo=Math.min(...lv)*(one?.8:.96)}else{lo=0;hi=Math.max(...vals)*(one?1.35:1.04)}
+ const X=x=>Math.max(0,Math.min(100,low?(hi-x)/(hi-lo)*100:(x-lo)/(hi-lo)*100));
+ const ticks=[];lv.forEach((t,i)=>{const p=ticks.find(z=>z.t===t);if(p)p.l+=" = "+PF_LV[i];else ticks.push({t,l:PF_LV[i]})});
+ return`<div class="pf-lad" aria-hidden="true">${r.v!=null?`<i style="width:${X(r.v).toFixed(1)}%;background:${col}"></i>`:""}`+
+  ticks.map(z=>`<span class="pf-tk" style="left:${X(z.t).toFixed(1)}%"></span><span class="pf-tl" style="left:${X(z.t).toFixed(1)}%">${z.l}<b>${pfFmt(r.K,z.t).replace(/ (kg|reps?|s|m|cal|%)$/,"")}</b></span>`).join("")+
+  (r.v!=null?`<span class="pf-me" style="left:${X(r.v).toFixed(1)}%;border-color:${col}"></span>`:"")+`</div>`}
+/* Lignes relatives : poids de corps, % du squat, équilibre */
+function pfRel(r,D){const K=r.K,bw=D.bw,bs=D.R["back-squat"].v,ti=r.ti||0,out=[];if(r.v==null)return"";
+ if(K.bw&&bw){const L=K.bw[D.sx];out.push(`Relatif : <b>${pfX(r.v/bw)} × PdC</b> · ligne ${PF_LV[Math.min(ti,L.length-1)]} ${pfX(L[Math.min(ti,L.length-1)])}`)}
+ if(K.k==="tot"&&bw)out.push(`<b>${pfX(r.v/bw)} × PdC</b>, soit PdC ${r.v-bw>=0?"+":"−"} ${fr(pfR(Math.abs(r.v-bw)))} kg`);
+ if(K.sqL&&bs){const pc=Math.round(r.v/bs*100),L=K.sqL[Math.min(ti,K.sqL.length-1)];
+  out.push(`<b>${pc} % de ton squat</b> · ligne ${PF_LV[Math.min(ti,K.sqL.length-1)]} ${L} %${pc<L?" : indice technique":""}`)}
+ if(K.sq&&bs)out.push(`Équilibre : <b>${Math.round(r.v/bs*100)} % de ton squat</b> (repère ${K.sq} %)`);
+ return out.length?`<div class="pf-rel">${out.join("<br>")}</div>`:""}
+function pfGap(r){if(r.st==="met")return"";const K=r.K,d=Math.abs(r.t-r.v);
+ return K.k==="t"?"+"+pfFmt(K,d):"−"+pfFmt(K,d).replace(/ reps?$/,d>1?" reps":" rep")}
+const pfIsTime=K=>K.k==="t";
+/* Valeur saisie : « 7:30 », « 7,30 » ou « 7.30 » pour un temps (minutes et secondes), un nombre sinon */
+function pfParse(K,s){s=String(s||"").trim();if(!s)return null;
+ if(pfIsTime(K)){const p=s.split(/[:,.'′h]/).map(x=>x.trim());if(p.some(x=>!/^\d+$/.test(x)))return null;
+  const n=p.map(Number);const v=n.length===1?n[0]*60:n.length===2?n[0]*60+n[1]:n.length===3?n[0]*3600+n[1]*60+n[2]:null;
+  return v>0&&(n.length<2||n[n.length-1]<60)?v:null}
+ const v=parseFloat(s.replace(",","."));return v>0?v:null}
+/* Zone de saisie d'un test (critère ou porte) */
+function pfEntry(key,K,dom){dom=dom||key;const arr=(S.tests||{})["kpi:"+key]||[],t=pfIsTime(K);
+ return`<div class="pf-ent"><div class="pf-inrow"><input class="sin" style="flex:1;min-width:0;font-size:16px" id="pfin-${dom}" type="text" inputmode="${t?"text":"decimal"}" autocomplete="off"
+  placeholder="${t?"Temps (mm:ss)":"Nouveau test ("+pfFmt(K,2).replace(/^2 ?/,"").replace(/^reps$/,"répétitions")+")"}" aria-label="Nouveau test ${esc(K.n||"")}">
+  <button class="btn btn-go sm pf-log" data-act="pflog" data-v="${key}" data-i="pfin-${dom}">Noter</button></div>`+
+  (arr.length?`<ol class="pf-hist">${arr.slice().reverse().slice(0,6).map(e=>`<li><span>${e.d?fSh(e.d):"date inconnue"}</span><span>${pfFmt(K,e.v)}</span></li>`).join("")}</ol>
+  <button class="btn btn-quiet sm" data-act="pfunlog" data-v="${key}">Supprimer le dernier test noté</button>`:"")+`</div>`}
+function pfRow(r,D){const K=r.K,open=S.pfOpen===K.id,st=r.st?PF_STC[r.st]:null;
+ const src=r.val?(r.val.man?"Noté à la main"+(r.val.d?" le "+fSh(r.val.d):""):"Auto"+(K.k==="kg"?" · 1RM estimée":"")+(r.val.d?" · "+fSh(r.val.d):"")):"Pas encore de donnée";
+ let tr="";if(r.v!=null&&r.pv!=null&&r.pv!==r.v){const ch=r.v-r.pv,better=r.low?ch<0:ch>0;
+  if((K.k!=="kg"&&K.k!=="tot")||Math.abs(ch)/r.pv>=.04)tr=` · <span style="color:${better?"var(--orchid)":"var(--lava)"}">${better?"mieux":"moins bien"} qu'il y a 3 mois (${pfFmt(K,r.pv)})</span>`}
+ return`<div class="pf-row" id="pf-${K.id}"><button class="pf-rh" data-act="pfopen" data-v="${K.id}" aria-expanded="${open}">
+  <span class="pf-rn"><b>${esc(K.n)}</b><span>${K.d?esc(K.d)+" · ":""}${src}${tr}</span></span>
+  <span class="pf-rv">${r.v!=null?`<b>${pfFmt(K,r.v)}</b>`:`<span class="pf-sub">${r.lv?"cible "+pfFmt(K,r.t):"sans repère"}</span>`}
+  ${st?`<span class="pf-pill" style="color:${st[1]};border-color:${st[1]}">${st[0]}${pfGap(r)?" · "+pfGap(r):""}</span>`:r.v==null?`<span class="pf-add">+ Noter</span>`:""}</span></button>
+  ${r.lv?pfLadder(r):`<div class="pf-rel">Praxis ne publie pas de repère ${D.sx==="f"?"femme":"homme"} pour ce critère.</div>`}${r.lv?pfRel(r,D):""}
+  ${open?pfEntry(K.id,K):""}</div>`}
+function perfPage(){const D=pfData(),g=D.goal;let h=`<div class="pane">`;
+ if(!S.profile||!D.bw)h+=`<div class="card" style="border-color:var(--melon)"><b style="font-size:var(--fs-md)">Complète ton profil</b><div class="pf-p">Ton sexe et ton poids de corps fixent les repères (charges relatives, weighted pull-up, portes d'accès).</div><button class="btn btn-quiet sm" style="margin-top:10px" data-act="tab" data-v="profil">Ouvrir le profil</button></div>`;
+ h+=`<div class="card pf-rc">${pfRadar(D,340,true)}
+  <div class="pf-leg"><span><i></i>Aujourd'hui</span>${D.axes.some(a=>a.psc!=null&&a.sc!=null&&Math.abs(a.psc-a.sc)>.005)?`<span><i class="o"></i>Il y a 3 mois</span>`:""}<span>${D.overall==null?"":pfLvTxt(D.overall)}</span></div>
+  <div class="pf-goal"><span class="pf-sub">Objectif${D.auto?" (choisi selon ton niveau)":""}</span><div class="seg" role="group" aria-label="Objectif">${PF_LV.map((l,i)=>`<button class="${g===i?"on":""}" data-act="pfgoal" data-v="${i}" aria-pressed="${g===i}">${l}</button>`).join("")}</div></div>
+  <div class="pf-stats"><div><b style="color:var(--orchid)">${D.cnt.met}</b><span>atteints</span></div><div><b style="color:var(--melon)">${D.cnt.close}</b><span>proches</span></div><div><b style="color:var(--lava)">${D.cnt.gap}</b><span>écarts</span></div><div><b>${D.tested}/${D.total}</b><span>testés</span></div></div></div>`;
+ const Lc=D.lecture;
+ if(Lc.L.length||Lc.unk.length||Lc.keep.length){h+=`<div class="card"><div class="eyebrow" style="margin-bottom:4px">Lecture de ton profil</div>`+
+  Lc.L.map(x=>`<div class="pf-lim"><span class="pf-lab pf-${x.lab}">${x.lab}</span><div><b>${esc(x.t)}</b><div class="pf-p">${esc(x.ev)}</div></div></div>`).join("")+
+  (Lc.keep.length?`<div class="pf-lim"><span class="pf-lab pf-M">M</span><div><b>Maintien</b><div class="pf-p">${esc(Lc.keep.join(", "))} : au niveau visé, assez de travail pour le garder.</div></div></div>`:"")+
+  (Lc.unk.length?`<div class="pf-lim"><span class="pf-lab pf-Q">?</span><div><b>Pas encore testé</b><div class="pf-p">${esc(Lc.unk.join(", ").replace(/^./,c=>c.toUpperCase()))}. À tester seulement si le résultat change ton plan.</div></div></div>`:"")+
+  `<div class="pf-note">Proposition calculée sur tes chiffres. Un ratio montre où regarder ; la vidéo et ton ressenti décident.</div></div>`}
+ ["force","halt","gstr","gdyn","moteur","sport"].forEach(ax=>{const rs=D.rows.filter(r=>r.K.ax===ax),a=D.axes.find(z=>z.id===ax);
+  const n=rs.filter(r=>r.v!=null).length,openS=S.pfSec?S.pfSec.includes(ax):n>0;
+  h+=`<button class="pf-sh" data-act="pfsec" data-v="${ax}" aria-expanded="${openS}"><b>${PF_AXL[ax]}</b><span>${a&&a.sc!=null?pfLvTxt(a.sc).replace(" du niveau Int"," de Int")+" · ":""}${n}/${rs.length} ${openS?"▾":"▸"}</span></button>`;
+  if(openS)h+=`<div class="card pf-sec">${rs.map(r=>pfRow(r,D)).join("")}</div>`});
+ if(D.gates.length){h+=`<div class="pf-sh" style="cursor:default"><b>Portes d'accès</b><span>skills pas encore acquis</span></div><div class="card pf-sec">`+
+  D.gates.map(G=>`<div class="pf-gate"><div class="pf-gh"><b>${esc(G.n)}</b>${G.pass?`<span class="pf-pill" style="color:var(--orchid);border-color:var(--orchid)">Porte franchie</span>`:""}</div>`+
+   G.its.map(x=>{const K={k:x.k,n:x.G.n},gk="g:"+G.id+":"+x.id,o=S.pfOpen===gk;
+    const val=x.v==null?"—":pfFmt(K,x.v),need=x.need==null?"poids de corps ?":pfFmt(K,x.need);
+    const mk=x.st==="ok"?`<span class="pf-ok" aria-label="rempli">✓</span>`:x.st==="ko"?`<span class="pf-ko" aria-label="pas encore">✗</span>`:`<span class="pf-uk" aria-label="inconnu">?</span>`;
+    return`<div class="pf-gi">${x.edit?`<button class="pf-gr" data-act="pfopen" data-v="${gk}" aria-expanded="${o}">`:`<div class="pf-gr">`}
+     <span>${esc(x.G.n)}${x.G.xbw?` <span class="pf-sub">(${need})</span>`:""}</span><span class="pf-gv"><b>${val}</b> ${mk}</span>${x.edit?`</button>`:`</div>`}
+     ${x.edit&&o?pfEntry(x.id,K,G.id+"-"+x.id):""}</div>`}).join("")+
+   (G.skill&&planOn()&&!G.pass?`<button class="btn btn-quiet sm" style="margin-top:8px" data-act="pfskill" data-v="${G.skill}">Ouvrir le programme skill ${G.skill.toUpperCase()}</button>`:"")+`</div>`).join("")+
+  `<div class="pf-note">Une porte dit quand commencer à apprendre un skill. Un skill que tu fais déjà n'est jamais bloqué.</div></div>`}
+ h+=`<div class="pf-note" style="margin:4px 2px 0">Repères Praxis Training Systems (Intermediate to Rx Roadmap, 2026) : des points de repère, pas des règles. Un 1RM peut varier d'environ 4 % d'un test à l'autre sans vrai changement. Retest utile au plus tôt chaque trimestre.</div>`;
+ return h+`</div>`}
+window.KPI={PF,PF_ID,PF_GI,PF_GATE,pfScore,pfRad,pfLv,pfParse,pfFmt,pfData,pfAuto,pfLvTxt,reset:()=>{pfCache=null}};
+
 /* Bandeau des records et premières fois (en tête de la page Records) */
 function msStrip(ms){let h="";
   if(ms.length){
@@ -1349,7 +1717,7 @@ function cmpLine(sets,prev){const a=setStats(sets),b=prev?setStats(prev.sets):nu
  if(a.rpe!=null&&b.rpe!=null)parts.push(`RPE ${fx(a.rpe)} (${fx(b.rpe)} avant)`);
  return`<div style="font-size:var(--fs-cap);color:var(--mute);margin:-4px 0 10px;line-height:1.5">Par rapport au ${fMid(prev.date)} : ${parts.join(" · ")}</div>`}
 /* Sous-pages de Progrès : mêmes blocs qu'avant, chacun sur sa page */
-const PSUB={calendrier:"Calendrier",mouvements:"Mes mouvements",metcons:"Metcons refaits",douleur:"Douleur",travail:"Ce que tu travailles",bilan:"Bilan de la semaine",charge:"Charge d'entraînement",course:"Course à pied"};
+const PSUB={calendrier:"Calendrier",mouvements:"Mes mouvements",metcons:"Metcons refaits",douleur:"Douleur",travail:"Ce que tu travailles",bilan:"Bilan de la semaine",perf:"Profil de performance",charge:"Charge d'entraînement",course:"Course à pied"};
 function vPSub(k){
  let h=`<div class="head" style="display:flex;align-items:flex-end;justify-content:space-between;gap:12px"><div><div class="eyebrow">Progrès</div><h1>${PSUB[k]||""}</h1></div><button class="chip" style="white-space:nowrap;flex:none" data-act="psclose">‹ Progrès</button></div>`;
  if(k==="mouvements"){if(wide2()){const det=S.fiche?vFiche(S.fiche,true):"";
@@ -1362,6 +1730,7 @@ function vPSub(k){
  else if(k==="course")h+=coursePage();
  else if(k==="douleur")h+=`<div class="pane">${painCard()||'<div class="empty">La courbe apparaît après quelques notes de douleur.</div>'}</div>`;
  else if(k==="travail")h+=travailPage();
+ else if(k==="perf")h+=perfPage();
  return h+`<div style="height:24px"></div>`}
 function movesBlock(){let h="";
   /* Mes mouvements : CrossFit, plan et séances libres réunis ; mêmes valeurs que la page Records */
@@ -3756,6 +4125,18 @@ document.addEventListener("click",ev=>{
   case"recclose":S.records=false;break;
   case"psub":S.ps=v;S.records=false;S.fiche=null;if(v==="travail")S.pat=true;break;
   case"psclose":S.ps=null;break;
+  case"pfopen":S.pfOpen=S.pfOpen===v?null:v;pendingAnchor=v.startsWith("g:")?null:"pf-"+v;break;
+  case"pfsec":{const D=pfData(),cur=S.pfSec||["force","halt","gstr","gdyn","moteur","sport"].filter(ax=>D.rows.some(r=>r.K.ax===ax&&r.v!=null));
+    S.pfSec=cur.includes(v)?cur.filter(x=>x!==v):cur.concat([v]);pendingAnchor=null;break}
+  case"pfgoal":try{if(pfGoalPref()===+v&&!pfData().auto)localStorage.removeItem("cf-pf-goal");else localStorage.setItem("cf-pf-goal",String(+v))}catch(e){}pfCache=null;break;
+  case"pflog":{const K=PF_ID[v]||PF_GI[v];if(!K)break;const kk=PF_GI[v]?{k:PF_GI[v].k||"reps"}:K;
+    const inp=document.getElementById(b.dataset.i||("pfin-"+v)),val=pfParse(kk,inp&&inp.value);
+    if(val==null){alert(pfIsTime(kk)?"Indique un temps au format minutes:secondes, par exemple 7:30.":"Indique une valeur supérieure à zéro.");return}
+    if(!S.tests)S.tests={};const key="kpi:"+v;if(!S.tests[key])S.tests[key]=[];S.tests[key].push({d:TODAY,v:val});
+    if(inp)inp.value="";pfCache=null;break}
+  case"pfunlog":{const key="kpi:"+v;if(S.tests&&S.tests[key]&&S.tests[key].length){if(!confirm("Supprimer le dernier test noté ?"))return;S.tests[key].pop()}pfCache=null;break}
+  case"pfskill":if(planOn()&&window.PLAN&&PLAN.openSkill){PLAN.openSkill(v);S.tab="plan";S.ps=null;S.day=null}break;
+
   case"insthide":try{localStorage.setItem("cf-install-hide",String(Date.now()))}catch(e){}break;
   case"nchain":S.nchain=S.nchain===v?null:v;pendingAnchor=null;break;
   case"nfilt":S.nfilt=v;pendingAnchor=null;break;

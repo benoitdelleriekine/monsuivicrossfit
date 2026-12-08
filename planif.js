@@ -3766,6 +3766,10 @@
     library: function () { return LIB.map(function (l) { return { id: l[0], n: libName(l), k: l[2], g: l[3], pat: l[4], mode: l[5] }; }); },
     programs: function () { return state.programs.map(function (p) { return { id: p.id, name: p.name || KIND[p.kind].label, color: colorOf(p), kind: p.kind }; }); },
     open: function (key) { if (/^ev\|/.test(key)) return PLAN.openEvent(key.slice(3)); var x = findInst(key); if (!x) return; ui.jump = 'sel'; ui.view = 'semaine'; ui.weekStart = iso(mondayOf(x.date)); ui.day = dow(x.date); ui.sel = key; ui.xf = null; ui.edit = null; },
+    /* Ouvre un programme skill (depuis le profil de performance) : celui en cours s'il existe, sinon sa présentation */
+    openSkill: function (id) { var D = SKILLS.filter(function (x) { return x.id === id && !x.soon; })[0]; if (!D) return;
+      var act = skProgs().filter(function (p) { return p.skill.id === id && !p.skill.def; })[0];
+      if (act) { ui.view = 'plan'; ui.planId = act.id; } else { ui.skId = id; ui.skDef = null; ui.ska = null; ui.view = 'skill'; } },
     add: function (d, kind) { var dt = parseISO(d); if (!dt) return; ui.view = 'semaine'; ui.weekStart = iso(mondayOf(dt)); ui.day = dow(dt); ui.sel = null; var k = kind || 'muscu', xp = xfPrograms(k, d)[0]; ui.xf = { kind: k, date: d, pid: xp ? xp.id : null, name: '', dur: '', rpe: 0, km: '', note: '', ex: [], newEx: '' }; }
   };
   function open2(key) { var x = findInst(key); if (!x) return; ui.view = 'semaine'; ui.weekStart = iso(mondayOf(x.date)); ui.day = dow(x.date); ui.sel = key; ui.xf = null; ui.edit = null; }
