@@ -116,9 +116,13 @@ S.tab='progres';S.ps=null;R.render();const home=R.doc.getElementById('app').inne
 T('accueil Progrès : la carte « Profil athlète » n\'y est plus',!/Profil athlète/.test(home));
 S.tab='profil';S.ps=null;S.profTab=null;R.render();const prof=R.doc.getElementById('app').innerHTML;
 T('onglet Profil : espace Athlète par défaut, radar et priorités',/aria-pressed="true">Athlète/.test(prof)&&/Radar de performance/.test(prof)&&/Tes priorités/.test(prof)&&!/id="pn"/.test(prof));
-T('Explorer : recherche et deux grandes cartes (mouvements, records)',/data-act="mqgo"/.test(home)&&/class="x-big" data-act="psub" data-v="mouvements"/.test(home)&&/class="x-big" data-act="records"/.test(home));
+T('Explorer : recherche et une seule carte « Mes mouvements et records »',/data-act="mqgo"/.test(home)&&/class="x-big x-wide" data-act="psub" data-v="mouvements"/.test(home)&&!/data-act="records"/.test(home));
 S.tab='progres';act('mqgo');T('« Chercher un mouvement » ouvre Mes mouvements, recherche vide',S.ps==='mouvements'&&S.mq==='');
-S.tab='profil';act('goprog','records');T('raccourci « Mes records » depuis le profil : onglet Progrès, page Records',S.tab==='progres'&&S.records===true);
+S.tab='profil';act('goprog','mouvements');T('raccourci « Mes mouvements et records » depuis le profil',S.tab==='progres'&&S.ps==='mouvements'&&!S.records);
+act('records');T('ancienne entrée « Records » : redirigée vers Mes mouvements',S.ps==='mouvements'&&!S.records);
+{const pg=R.doc.getElementById('app').innerHTML;T('Mes mouvements : bandeau des records en tête et tri « Records »',/Records et premières fois/.test(pg)&&/data-act="msort" data-v="rec"/.test(pg));}
+act('fiche','back-squat');{const f=R.doc.getElementById('app').innerHTML;T('fiche : date du record et progression des records',/Record du /.test(f)&&/Mes records · \d/.test(f),(f.match(/Mes records · \d+/)||[])[0]);}
+act('fclose');
 act('proftab','set');T('« Modifier » : onglet Profil, espace Réglages (champs du profil)',S.tab==='profil'&&/id="pn"/.test(R.doc.getElementById('app').innerHTML));
 act('proftab','ath');
 act('psub','perf');T('la page s\'ouvre dans l\'onglet Profil, retour « ‹ Profil »',S.tab==='profil'&&/‹ Profil/.test(R.doc.getElementById('app').innerHTML));const page=R.doc.getElementById('app').innerHTML;

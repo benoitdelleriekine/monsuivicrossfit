@@ -474,6 +474,17 @@ input.chip{font-size:16px}
 .x-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
 .x-big{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;min-height:118px;box-shadow:var(--sh-lo);color:var(--ink)}
 .x-big b{font-family:"Barlow Condensed",sans-serif;font-size:var(--fs-xl);line-height:1.05}
+.x-wide{grid-column:1/-1;position:relative}
+.x-wide .x-ic{position:absolute;top:14px;right:14px;margin:0}
+.x-stats{display:flex;gap:22px;margin-bottom:4px}
+.x-stats>span{display:flex;align-items:baseline;gap:6px}
+.x-stats .x-t{color:var(--mute);font-weight:600}
+.rec-new{display:inline-flex;align-items:center;gap:4px;font-size:var(--fs-cap);font-weight:700;color:var(--c-rec);white-space:nowrap}
+.rec-tl{list-style:none;margin:0;padding:0}
+.rec-tl li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.rec-tl li:first-child{border-top:0}
+.rec-tl b{font-size:var(--fs-md)}
+.rec-tl span{font-size:var(--fs-cap);color:var(--mute)}
 .x-ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none;margin-bottom:6px}
 .x-t{font-size:var(--fs-md);font-weight:700;line-height:1.25}
 .x-s{font-size:var(--fs-cap);color:var(--mute);line-height:1.35}
@@ -602,7 +613,7 @@ const fx=(n,d=1)=>Number(n).toFixed(d).replace(".",",");
 const fr=n=>String(n).replace(".",",");
 /* Version de l'app : doit être identique au nom du cache dans sw.js (vérifié par tests/version.js).
    Quand elle change, une copie complète des données est gardée sur l'appareil avant la mise à jour. */
-const APP_VERSION="msc-v120";
+const APP_VERSION="msc-v121";
 const BKEY="cf-backups",VKEY="cf-version";
 const OLDKEYS=["cf-progres-v7","cf-progres-v6","cf-progres-v5","cf-progres-v4","cf-progres-v3"];
 
@@ -1241,8 +1252,11 @@ function exploreCard(ms){
  const nMo=allDone().filter(x=>x.date.slice(0,7)===TODAY.slice(0,7)).length,mois=MOIS[+TODAY.slice(5,7)-1];
  /* Recherche et les deux pages les plus utilisées en grand ; le reste en liste */
  let top="";
- if(nMov)top+=`<button class="x-big" data-act="psub" data-v="mouvements">${xIco("mv","xc1")}<b>${nMov}</b><span class="x-t">Mes mouvements</span><span class="x-s">courbes et records par mouvement</span></button>`;
- if(ms.length)top+=`<button class="x-big" data-act="records">${xIco("rec","xc2")}<b>${rec.length}</b><span class="x-t">Records</span><span class="x-s">${wk?"+"+wk+" cette semaine":"et premières fois"}</span></button>`;
+ /* Mouvements et records réunis : une seule entrée, les records se lisent mouvement par mouvement */
+ if(nMov||ms.length)top+=`<button class="x-big x-wide" data-act="psub" data-v="mouvements">${xIco("mv","xc1")}<span class="x-stats">
+  <span><b>${nMov}</b><span class="x-t">mouvement${nMov>1?"s":""}</span></span>
+  <span><b>${rec.length}</b><span class="x-t">record${rec.length>1?"s":""}</span></span></span>
+  <span class="x-t">Mes mouvements et records</span><span class="x-s">${wk?"+"+wk+" record"+(wk>1?"s":"")+" ou première"+(wk>1?"s":"")+" fois cette semaine · ":""}courbes, records et dates par mouvement</span></button>`;
  let l="";
  l+=xRow("psub","calendrier","cal","xc1","Calendrier",(nMo?nMo+" séance"+(nMo>1?"s":""):"Aucune séance")+" en "+mois,["Janv.","Févr.","Mars","Avr.","Mai","Juin","Juil.","Août","Sept.","Oct.","Nov.","Déc."][+TODAY.slice(5,7)-1]);
  if(rv&&(rv.n||rv.pt))l+=xRow("psub","bilan","bil","xc3","Bilan de la semaine",dm(lw)+" – "+dm(dShift(lw,6))+(rv.rec?` · ${rv.rec} record${rv.rec>1?"s":""}`:""),`${rv.n} séance${rv.n>1?"s":""}`);
@@ -1755,6 +1769,13 @@ function rmTiles(id){const o=repMaxes(id);if(![1,3,5,10].some(n=>o[n]))return"";
  return`<div class="card"><div class="eyebrow" style="margin-bottom:10px">Records réels par répétitions</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">`+
   [1,3,5,10].map(n=>{const x=o[n];return`<div style="background:var(--sunk);border-radius:var(--r-sm,10px);padding:10px 8px;text-align:center"><div style="font-size:var(--fs-cap);color:var(--mute);font-weight:600">${n} RM</div><div class="dsp" style="font-size:var(--fs-lg);margin-top:4px">${x?fr(x.w):"—"}</div><div style="font-size:var(--fs-cap);color:var(--mute);margin-top:2px">${x?fMid(x.date):"kg"}</div></div>`}).join("")+
   `</div><div style="font-size:var(--fs-cap);color:var(--mute);margin-top:10px;line-height:1.5">La barre la plus lourde soulevée au moins 1, 3, 5 ou 10 fois. Le max estimé, lui, est calculé.</div></div>`}
+/* Progression des records d'un mouvement : chaque fois que le meilleur a été battu, du plus récent au plus ancien */
+function recTimeline(id){const L=msAll().filter(x=>x.id===id&&x.t==="Record").sort((a,b)=>b.date.localeCompare(a.date));
+ if(!L.length)return"";const all=S.recAll===id,sh=all?L:L.slice(0,6);
+ return`<div class="card"><div class="eyebrow" style="margin-bottom:6px">Mes records · ${L.length}</div><ol class="rec-tl">`+sh.map(x=>{
+  const val=String(x.v).split(" — ").slice(1).join(" — "),q=x.rk==="estime"?"max estimé · "+x.set:x.rk==="charge"?"charge la plus lourde":"";
+  return`<li><span style="min-width:0"><b>${esc(val)}</b>${q?`<span style="display:block">${esc(q)}</span>`:""}</span><span style="white-space:nowrap">${fLong(x.date)}</span></li>`}).join("")+
+  `</ol>${L.length>6?`<button class="btn btn-quiet sm" style="margin-top:8px" data-act="recall" data-v="${id}">${all?"Afficher moins":"Voir les "+(L.length-6)+" autres"}</button>`:""}</div>`}
 function rmTxt(id){const o=repMaxes(id),p=[1,3,5,10].filter(n=>o[n]).map(n=>n+" RM "+fr(o[n].w));return p.length?p.join(" · ")+" kg":""}
 /* « par rapport à la fois précédente » pour une séance d'un mouvement */
 function cmpLine(sets,prev){const a=setStats(sets),b=prev?setStats(prev.sets):null;if(!a||!b)return"";
@@ -1767,7 +1788,7 @@ const PSUB={calendrier:"Calendrier",mouvements:"Mes mouvements",metcons:"Metcons
 function vPSub(k){
  const bk=S.tab==="profil"?"Profil":"Progrès";
  let h=`<div class="head" style="display:flex;align-items:flex-end;justify-content:space-between;gap:12px"><div><div class="eyebrow">${bk}</div><h1>${PSUB[k]||""}</h1></div><button class="chip" style="white-space:nowrap;flex:none" data-act="psclose">‹ ${bk}</button></div>`;
- if(k==="mouvements"){if(wide2()){const det=S.fiche?vFiche(S.fiche,true):"";
+ if(k==="mouvements"){h+=msStrip(msAll());if(wide2()){const det=S.fiche?vFiche(S.fiche,true):"";
    return h+`<div class="split"><div class="split-l">${S.fiche?movesBlock().split(`class="row-link" data-act="fiche" data-v="${S.fiche}"`).join(`class="row-link" aria-current="true" data-act="fiche" data-v="${S.fiche}"`):movesBlock()}</div><div class="split-r" aria-live="polite">${det||'<div class="empty">Choisis un mouvement pour voir sa fiche.</div>'}</div></div><div style="height:24px"></div>`}
   h+=movesBlock()}
  else if(k==="calendrier")h+=`<div class="pane">${vProgres(true)}</div>`;
@@ -1794,6 +1815,8 @@ function movesBlock(){let h="";
    const q=(S.mq||"").toLowerCase().trim();
    let inG=q?used.filter(id=>mv(id).n.toLowerCase().includes(q)):gSel==="*"?used:used.filter(id=>famOf(id)===gSel);
    const tri=S.msort||"recent";
+   /* Date du dernier record battu (pas la première fois) de chaque mouvement */
+   const lastRec={};msAll().forEach(x=>{if(x.t==="Record"&&x.id&&(!lastRec[x.id]||x.date>lastRec[x.id]))lastRec[x.id]=x.date});
    const lastUse={},cnt={},src={};
    AS.forEach(s2=>{const isPl=!!s2.plan;
     const t=new Set([...(s2.entries||[]).map(e=>e.movementId),...(s2.metcons||[]).flatMap(mc=>mcTotals(mc).map(x=>x.id))]);
@@ -1801,6 +1824,7 @@ function movesBlock(){let h="";
    inG=[...inG].sort((a,b)=>
     tri==="alpha"?mv(a).n.localeCompare(mv(b).n,"fr")
     :tri==="freq"?(cnt[b]||0)-(cnt[a]||0)||mv(a).n.localeCompare(mv(b).n,"fr")
+    :tri==="rec"?(lastRec[b]||"").localeCompare(lastRec[a]||"")||mv(a).n.localeCompare(mv(b).n,"fr")
     :(lastUse[b]||"").localeCompare(lastUse[a]||"")||mv(a).n.localeCompare(mv(b).n,"fr"));
    let wm={};try{if(planOn()&&PLAN.workingMaxes)PLAN.workingMaxes().forEach(x=>{if(!wm[x.id]||x.work>wm[x.id])wm[x.id]=x.work})}catch(e){}
    const LIM=8,all=S.mall||q,shown=all?inG:inG.slice(0,LIM);
@@ -1809,7 +1833,7 @@ function movesBlock(){let h="";
     ${q?"":`<div class="chips famchips">`+[["*","Tout",used.length],...groups.map(g=>[g,GSHORT[g]||g,used.filter(id=>famOf(id)===g).length])].map(([k,l,n])=>
      `<button class="chip${gSel===k?" on":""}" data-act="progg" data-v="${esc(k)}" aria-pressed="${gSel===k}">${esc(l)} <span>${n}</span></button>`).join("")+`</div>`}
     <div class="seg" style="margin:${q?"10px":"0"} 0 12px" role="group" aria-label="Tri">`+
-    [["recent","Récents"],["freq","Fréquents"],["alpha","A → Z"]].map(([k,l])=>
+    [["recent","Récents"],["rec","Records"],["freq","Fréquents"],["alpha","A → Z"]].map(([k,l])=>
      `<button class="${tri===k?"on":""}" data-act="msort" data-v="${k}" aria-pressed="${tri===k}">${l}</button>`).join("")+`</div>`;
    if(!inG.length)h+=`<div class="card"><div style="font-size:13.5px;color:var(--mute)">Aucun mouvement ne correspond.</div></div>`;
    else{h+=`<div class="card" style="padding:2px 16px">`+shown.map(id=>{
@@ -1820,7 +1844,7 @@ function movesBlock(){let h="";
      <div style="flex:1;min-width:0">
       <div style="font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(m2.n)}</div>
       <div style="font-size:12px;color:var(--mute);margin-top:3px">${sub}</div></div>
-     <div class="mval">${r?`<b class="dsp">${r.txt}</b><small>${wk?"plan : "+fr(wk)+" kg":cap}</small>`:`<b class="dsp" style="color:var(--mute)">—</b>`}</div>
+     <div class="mval">${r?`<b class="dsp">${r.txt}</b><small>${lastRec[id]&&(new Date(TODAY)-new Date(lastRec[id]))/864e5<=7?`<span class="rec-new">${IC_TROPHY} record ${fSh(lastRec[id])}</span>`:(r.date?cap+" · "+fSh(r.date):cap)}${wk?"<br>plan : "+fr(wk)+" kg":""}</small>`:`<b class="dsp" style="color:var(--mute)">—</b>`}</div>
      <span style="color:var(--mute);font-size:18px;flex:none">›</span></button>`}).join("")+`</div>`;
     if(!q&&inG.length>LIM)h+=`<button class="btn btn-quiet sm" style="margin-top:-4px" data-act="mall">${S.mall?"Afficher moins":"Voir les "+(inG.length-LIM)+" autres"}</button>`}
    h+=`</div>`}
@@ -1860,8 +1884,9 @@ function vFiche(id,inSplit){
  else if(wn.length)hero=["Meilleure série",Math.max(...wn.map(c=>c.reps)),m.u==="sec"?"s":m.u==="m"?"m":"reps"];
  if(hero)h+=`<div class="card"><div class="eyebrow">${hero[0]}</div>
   <div class="dsp" style="font-size:46px;margin-top:6px">${hero[1]}<span style="font-size:18px;color:var(--mute);font-weight:500"> ${hero[2]}</span></div>
+  ${(()=>{const r=recOf(id);return r&&r.date?`<div style="font-size:var(--fs-sm);color:var(--mute);margin-top:2px">Record du ${fLong(r.date)}</div>`:""})()}
   ${volLine(id)}</div>`;
- h+=rmTiles(id);
+ h+=rmTiles(id)+recTimeline(id);
  const pla=plateauOf(id);
  if(pla)h+=`<div class="card" style="border-color:var(--c-rec)"><b style="display:block;font-size:var(--fs-md)">Plateau</b><div style="font-size:var(--fs-sm);color:var(--mute);line-height:1.5;margin-top:4px">${pla.why} (meilleur : ${fx(pla.best.rm)} kg le ${fMid(pla.best.date)}). Un repère pour ajuster la programmation, pas une alerte.</div></div>`;
 
@@ -2071,8 +2096,7 @@ function profAthlete(){const p=S.profile;let D=null;try{D=pfData()}catch(e){}
  const nMov=new Set(allSess().flatMap(s=>(s.entries||[]).filter(e=>e.sets&&e.sets.length).map(e=>e.movementId))).size;
  let l="";
  if(D&&D.gates.length)l+=xRow("psub","perf","gate","xc4","Portes d'accès",D.gates.length+" skill"+(D.gates.length>1?"s":"")+" pas encore acquis","");
- if(ms.length)l+=xRow("goprog","records","rec","xc2","Mes records",rec+" record"+(rec>1?"s":"")+" et premières fois","");
- if(nMov)l+=xRow("goprog","mouvements","mv","xc1","Mes mouvements","courbes par mouvement","");
+ if(nMov||ms.length)l+=xRow("goprog","mouvements","mv","xc1","Mes mouvements et records",nMov+" mouvement"+(nMov>1?"s":"")+" · "+rec+" record"+(rec>1?"s":""),"");
  if(l)h+=`<div class="x-list" style="margin-bottom:14px">${l}</div>`;
  return h}
 /* Metcons nommés refaits au moins deux fois : l'écart entre le premier et le dernier passage */
@@ -4192,12 +4216,13 @@ document.addEventListener("click",ev=>{
   case"msort":S.msort=v;pendingAnchor="movblock";break;
   case"fiche":S.fiche=v;break;
   case"sugg":if(S.d)S.d.w=+v;break;
-  case"records":S.records=true;S.fiche=null;break;
+  case"records":S.records=false;S.ps="mouvements";S.fiche=null;break;
   case"recclose":S.records=false;break;
   case"psub":S.ps=v;S.records=false;S.fiche=null;if(v==="travail")S.pat=true;break;
   case"psclose":S.ps=null;break;
+  case"recall":S.recAll=S.recAll===v?null:v;break;
   case"proftab":S.profTab=v==="set"?"set":"ath";S.tab="profil";S.ps=null;S.records=false;S.fiche=null;break;
-  case"goprog":S.tab="progres";S.fiche=null;if(v==="records"){S.records=true;S.ps=null}else{S.records=false;S.ps=v}break;
+  case"goprog":S.tab="progres";S.fiche=null;S.records=false;S.ps=v==="records"?"mouvements":v;break;
   case"mqgo":S.ps="mouvements";S.records=false;S.fiche=null;S.mq="";focusNext="mq";break;
   case"pfopen":S.pfOpen=S.pfOpen===v?null:v;pendingAnchor=v.startsWith("g:")?null:"pf-"+v;break;
   case"pfsec":{const D=pfData(),cur=S.pfSec||["force","halt","gstr","gdyn","moteur","sport"].filter(ax=>D.rows.some(r=>r.K.ax===ax&&r.v!=null));

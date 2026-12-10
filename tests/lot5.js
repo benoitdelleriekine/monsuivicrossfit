@@ -14,7 +14,7 @@ R.S.tab='progres';R.render();
 const app=()=>R.doc.getElementById('app').innerHTML;
 let h=app();
 T('« Mes mouvements » n\'est plus sur l\'accueil',!/id="movblock"/.test(h));
-T('rubrique Explorer avec un accès par analyse',/Explorer/.test(h)&&/data-act="psub" data-v="mouvements"/.test(h)&&/data-act="records"/.test(h));
+T('rubrique Explorer avec un accès par analyse',/Explorer/.test(h)&&/data-act="psub" data-v="mouvements"/.test(h)&&/Mes mouvements et records/.test(h));
 T('metcons refaits accessibles',/data-v="metcons"/.test(h));
 const click=(act,v)=>{const b={dataset:{act,v},closest(){return this},getAttribute(k){return k==='data-act'?act:k==='data-v'?v:null}};return b};
 R.S.ps='mouvements';R.render();h=app();
