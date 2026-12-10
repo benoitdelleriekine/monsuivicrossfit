@@ -43,17 +43,20 @@ button,input,textarea,label,.chip,.tab,.gtab button,.step-btn{touch-action:manip
   --orchid porte désormais le vert (nom historique conservé pour ne rien casser ailleurs). */
   --cloud:#0D0F12;--card:#1A1F26;--sunk:#12161B;--ink:#FFFFFF;--mute:#96A2AE;--line:#2A313A;
   --aqua:#6D9CEB;--orchid:#5DBF7A;--melon:#E9BC3F;--alex:#6D9CEB;--lava:#F0685F;
+  --t-pr:#6D9CEB;--t-no:#5DBF7A;--t-pl:#B794F6;--t-su:#E9BC3F;--t-ni:#F28C6B;--t-pf:#F07AA8;
   --track:#242B34;--seg0:#4A5560;--barbar:#7C8894;--onacc:#0B1013;
   --sh:0 1px 0 rgba(255,255,255,.03),0 14px 34px -20px rgba(0,0,0,.9);
   --sh-lo:0 1px 0 rgba(255,255,255,.02),0 8px 20px -16px rgba(0,0,0,.8);
 }
 :root[data-theme="light"]{ --cloud:#F4F5F6;--card:#FFFFFF;--sunk:#EEF0F2;--ink:#12161B;--mute:#525E69;--line:#DFE3E7;
   --aqua:#1F5FC4;--orchid:#2A7B44;--melon:#85650C;--alex:#1F5FC4;--lava:#C8322B;
+  --t-pr:#1F5FC4;--t-no:#2A7B44;--t-pl:#6B44C2;--t-su:#85650C;--t-ni:#B4482A;--t-pf:#B4366A;
   --track:#E2E6EA;--seg0:#C3CAD1;--barbar:#98A3AD;--onacc:#FFFFFF;
   --sh:0 1px 2px rgba(18,22,27,.05),0 12px 30px -18px rgba(18,22,27,.28);
   --sh-lo:0 1px 2px rgba(18,22,27,.04),0 6px 16px -14px rgba(18,22,27,.22); }
 @media (prefers-color-scheme:light){ :root[data-theme="auto"]{ --cloud:#F4F5F6;--card:#FFFFFF;--sunk:#EEF0F2;--ink:#12161B;--mute:#525E69;--line:#DFE3E7;
   --aqua:#1F5FC4;--orchid:#2A7B44;--melon:#85650C;--alex:#1F5FC4;--lava:#C8322B;
+  --t-pr:#1F5FC4;--t-no:#2A7B44;--t-pl:#6B44C2;--t-su:#85650C;--t-ni:#B4482A;--t-pf:#B4366A;
   --track:#E2E6EA;--seg0:#C3CAD1;--barbar:#98A3AD;--onacc:#FFFFFF;
   --sh:0 1px 2px rgba(18,22,27,.05),0 12px 30px -18px rgba(18,22,27,.28);
   --sh-lo:0 1px 2px rgba(18,22,27,.04),0 6px 16px -14px rgba(18,22,27,.22); } }
@@ -331,6 +334,12 @@ input.chip{font-size:16px}
 .tab{min-height:52px}
 .tab svg{padding:3px 14px;box-sizing:content-box;border-radius:999px;transition:background .15s}
 .tab.on svg{background:color-mix(in srgb,var(--aqua) 18%,transparent)}
+/* Une couleur par onglet : icône toujours teintée, libellé et pastille colorés pour l'onglet actif */
+.tab[data-v=progres]{--tc:var(--t-pr)}.tab[data-v=noter]{--tc:var(--t-no)}.tab[data-v=plan]{--tc:var(--t-pl)}
+.tab[data-v=historique]{--tc:var(--t-su)}.tab[data-v=niveau]{--tc:var(--t-ni)}.tab[data-v=profil]{--tc:var(--t-pf)}
+.tab svg{color:var(--tc,var(--mute))}
+.tab.on{color:var(--tc,var(--aqua))}
+.tab.on svg{background:color-mix(in srgb,var(--tc,var(--aqua)) 20%,transparent)}
 .sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(3px);
   -webkit-backdrop-filter:blur(3px);z-index:60;display:flex;align-items:flex-end}
 .sheet-in{background:var(--card);border:1px solid var(--line);border-bottom:none;width:100%;max-width:520px;margin:0 auto;max-height:88vh;
@@ -593,7 +602,7 @@ const fx=(n,d=1)=>Number(n).toFixed(d).replace(".",",");
 const fr=n=>String(n).replace(".",",");
 /* Version de l'app : doit être identique au nom du cache dans sw.js (vérifié par tests/version.js).
    Quand elle change, une copie complète des données est gardée sur l'appareil avant la mise à jour. */
-const APP_VERSION="msc-v119";
+const APP_VERSION="msc-v120";
 const BKEY="cf-backups",VKEY="cf-version";
 const OLDKEYS=["cf-progres-v7","cf-progres-v6","cf-progres-v5","cf-progres-v4","cf-progres-v3"];
 

@@ -1540,7 +1540,7 @@
   var emptyHtml = function () {
     return '<section class="card empty"><h2>Commence par créer un programme</h2><p class="t2">Choisis un type, pars d’un modèle (force, hypertrophie, reprise de course…), entre tes séances : toutes les semaines du cycle se calculent automatiquement.</p>' +
       '<div class="col" style="width:100%;max-width:560px">' + plioBtn() + Object.keys(KIND).map(function (k) { return '<button class="kindbtn" data-a="new" data-kind="' + k + '"><span class="dot" style="width:14px;height:14px;background:' + KIND[k].color + '"></span><span><b>' + KIND[k].label + '</b><span>' + KIND[k].desc + '</span></span></button>'; }).join('') + '</div>' +
-      '<div class="hr" style="width:100%"></div><p class="t2">Pour faire des essais tout de suite :</p><button class="btn" data-a="example">Charger un exemple complet (muscu, course, CrossFit, HSR)</button></section>';
+      '<div class="hr" style="width:100%"></div><p class="t2">Pour faire des essais tout de suite :</p><button class="btn" data-a="example" style="white-space:normal;max-width:100%;height:auto;text-align:center;line-height:1.3;padding-top:10px;padding-bottom:10px">Charger un exemple complet (muscu, course, CrossFit, HSR)</button></section>';
   };
 
   // ---------- Vue Semaine ----------
