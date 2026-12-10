@@ -25,7 +25,7 @@ const tick=()=>new Promise(r=>setTimeout(r,0));
 const H=()=>nodes.app.innerHTML;
 
 (async()=>{
- S.cloud.enabled=true;S.tab='profil';S.profile={sex:'m',age:36,bw:80,name:'B'};render();
+ S.cloud.enabled=true;S.tab='profil';S.profTab='set';S.profile={sex:'m',age:36,bw:80,name:'B'};render();
  console.log('  1. écran de connexion       : '+(/Me connecter/.test(H())&&/id="pw"/.test(H())?'✓ mail + mot de passe':'✗'));
  console.log('  2. aucun envoi de mail      : '+(!/code|lien/i.test(H())?'✓':'✗'));
  click({act:'toggsign'});render();

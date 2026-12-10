@@ -113,8 +113,15 @@ T('profil femme : bench sans repère publié, non compté',D.R['bench'].lv==null
 console.log('\n═══ Affichage ═══\n');
 S.profile={sex:'m',age:36,bw:82,name:'Benoît'};
 S.tab='progres';S.ps=null;R.render();const home=R.doc.getElementById('app').innerHTML;
-T('accueil Progrès : carte « Profil athlète »',/Profil athlète/.test(home)&&/data-v="perf"/.test(home));
-act('psub','perf');const page=R.doc.getElementById('app').innerHTML;
+T('accueil Progrès : la carte « Profil athlète » n\'y est plus',!/Profil athlète/.test(home));
+S.tab='profil';S.ps=null;S.profTab=null;R.render();const prof=R.doc.getElementById('app').innerHTML;
+T('onglet Profil : espace Athlète par défaut, radar et priorités',/aria-pressed="true">Athlète/.test(prof)&&/Radar de performance/.test(prof)&&/Tes priorités/.test(prof)&&!/id="pn"/.test(prof));
+T('Explorer : recherche et deux grandes cartes (mouvements, records)',/data-act="mqgo"/.test(home)&&/class="x-big" data-act="psub" data-v="mouvements"/.test(home)&&/class="x-big" data-act="records"/.test(home));
+S.tab='progres';act('mqgo');T('« Chercher un mouvement » ouvre Mes mouvements, recherche vide',S.ps==='mouvements'&&S.mq==='');
+S.tab='profil';act('goprog','records');T('raccourci « Mes records » depuis le profil : onglet Progrès, page Records',S.tab==='progres'&&S.records===true);
+act('proftab','set');T('« Modifier » : onglet Profil, espace Réglages (champs du profil)',S.tab==='profil'&&/id="pn"/.test(R.doc.getElementById('app').innerHTML));
+act('proftab','ath');
+act('psub','perf');T('la page s\'ouvre dans l\'onglet Profil, retour « ‹ Profil »',S.tab==='profil'&&/‹ Profil/.test(R.doc.getElementById('app').innerHTML));const page=R.doc.getElementById('app').innerHTML;
 T('page : radar, lecture, sections et portes',/Radar de performance/.test(page)&&/Lecture de ton profil/.test(page)&&/Portes d'accès/.test(page)&&/Gymnastique stricte/.test(page));
 T('page : aucune valeur « NaN » ni « undefined »',!/NaN|undefined/.test(page));
 act('pfopen','spu');const p2=R.doc.getElementById('app').innerHTML;

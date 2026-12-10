@@ -460,6 +460,30 @@ input.chip{font-size:16px}
 .pf-gv{flex:none;white-space:nowrap}
 .pf-gv b{color:var(--ink)}
 .pf-ok{color:var(--orchid);font-weight:800}.pf-ko{color:var(--lava);font-weight:800}.pf-uk{color:var(--mute);font-weight:800}
+/* Explorer et espace Athlète */
+.x-src{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:0 16px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--mute);font-size:var(--fs-md);margin-bottom:12px;box-shadow:var(--sh-lo);text-align:left}
+.x-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.x-big{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;min-height:118px;box-shadow:var(--sh-lo);color:var(--ink)}
+.x-big b{font-family:"Barlow Condensed",sans-serif;font-size:var(--fs-xl);line-height:1.05}
+.x-ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none;margin-bottom:6px}
+.x-t{font-size:var(--fs-md);font-weight:700;line-height:1.25}
+.x-s{font-size:var(--fs-cap);color:var(--mute);line-height:1.35}
+.x-list{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh-lo);overflow:hidden}
+.x-row{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 14px;border-top:1px solid var(--line);text-align:left;color:var(--ink)}
+.x-row:first-child{border-top:0}
+.x-row .x-ic{width:36px;height:36px;margin:0}
+.x-m{flex:1;min-width:0;display:flex;flex-direction:column}
+.x-v{font-family:"Barlow Condensed",sans-serif;font-size:var(--fs-lg);font-weight:700;white-space:nowrap}
+.x-chev{color:var(--mute);flex:none}
+.xc1{background:color-mix(in srgb,var(--aqua) 16%,transparent);color:var(--aqua)}
+.xc2{background:color-mix(in srgb,var(--melon) 20%,transparent);color:var(--melon)}
+.xc3{background:color-mix(in srgb,var(--orchid) 18%,transparent);color:var(--orchid)}
+.xc4{background:color-mix(in srgb,var(--lava) 15%,transparent);color:var(--lava)}
+.pr-id{display:flex;align-items:center;gap:14px}
+.pr-av{width:52px;height:52px;border-radius:50%;background:var(--aqua);color:var(--onacc);display:grid;place-items:center;font-family:"Barlow Condensed",sans-serif;font-size:var(--fs-num);font-weight:700;flex:none}
+.pr-lvl{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-top:4px}
+.pr-lvl b{font-family:"Barlow Condensed",sans-serif;font-size:var(--fs-h1);line-height:1}
+.pr-seg{margin-bottom:14px}
 </style>
 </head>
 <body>
@@ -569,7 +593,7 @@ const fx=(n,d=1)=>Number(n).toFixed(d).replace(".",",");
 const fr=n=>String(n).replace(".",",");
 /* Version de l'app : doit être identique au nom du cache dans sw.js (vérifié par tests/version.js).
    Quand elle change, une copie complète des données est gardée sur l'appareil avant la mise à jour. */
-const APP_VERSION="msc-v118";
+const APP_VERSION="msc-v119";
 const BKEY="cf-backups",VKEY="cf-version";
 const OLDKEYS=["cf-progres-v7","cf-progres-v6","cf-progres-v5","cf-progres-v4","cf-progres-v3"];
 
@@ -1172,7 +1196,6 @@ function vProgres(calOnly){
      sinon elle est dans « Douleur », à un geste, comme les autres analyses. */
   if(painAlert())h+=painCard();
   h+=keepCard(ms);
-  h+=pfHomeCard();
   h+=`</div>`;   /* le conteneur d'accueil se referme ici : les sections
                     suivantes ouvrent chacune le leur, sinon les marges s'ajoutent */
   h+=exploreCard(ms);
@@ -1189,28 +1212,42 @@ function installCard(){
   <button class="btn btn-quiet sm" style="margin-top:12px" data-act="insthide">Plus tard</button></div>`}
 /* Accueil court : Aujourd'hui, Cette semaine et le calendrier ; le reste à un geste. */
 function painAlert(){return((S.pain&&S.pain.zones)||[]).some(z=>painStatus(z,TODAY))}
+/* Icônes de l'Explorer et de l'espace Athlète (trait, 24 × 24) */
+const XI={mv:'<path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/>',rec:'<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M10 17h4"/>',
+ cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',bil:'<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 13l2 2 4-4"/>',
+ run:'<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h6"/>',load:'<path d="M3 12h4l3-7 4 14 3-7h4"/>',
+ eq:'<circle cx="12" cy="12" r="9"/><path d="M12 3v9l7 5"/>',wod:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M10 2h4"/>',src:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+ chev:'<path d="M9 6l6 6-6 6"/>',gate:'<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',pain:'<path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/>',
+ lvl:'<path d="M5 20V12M12 20V5M19 20v-9"/>'};
+const xIco=(k,c)=>`<span class="x-ic ${c}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${XI[k]}</svg></span>`;
+const xChev=`<svg class="x-chev" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${XI.chev}</svg>`;
+/* Ligne de liste : icône, intitulé, précision, valeur, flèche */
+const xRow=(act,v,ic,c,t,sub,val)=>`<button class="x-row" data-act="${act}"${v?` data-v="${v}"`:""}>${xIco(ic,c)}<span class="x-m"><span class="x-t">${t}</span>${sub?`<span class="x-s">${sub}</span>`:""}</span>${val!=null&&val!==""?`<span class="x-v">${val}</span>`:""}${xChev}</button>`;
 function exploreCard(ms){
  const rec=ms.filter(x=>x.t==="Record"),wk=ms.filter(x=>(new Date(TODAY)-new Date(x.date))/864e5<=7).length;
  const nMov=new Set(allSess().flatMap(s=>(s.entries||[]).filter(e=>e.sets&&e.sets.length).map(e=>e.movementId))).size;
  const bench=benchCard(),zones=(S.pain&&S.pain.zones)||[],pat=S.sessions.length>0||(planOn()&&S.planif&&(S.planif.programs||[]).length>0);
- /* Tuiles : un intitulé, une donnée, une précision. Deux colonnes sur téléphone. */
- const row=(act,v,t,val,sub)=>`<button class="xt" data-act="${act}"${v?` data-v="${v}"`:""}><span class="xt-l">${t}</span><b class="xt-v">${val}</b><span class="xt-s">${sub}</span></button>`;
- let r="";
  const lw=dShift(monOf(TODAY),-7),rv=(S.sessions.length||planOn())?weekReview(lw):null;
  const dm=d=>new Date(d+"T12:00").toLocaleDateString("fr-FR",{day:"numeric",month:"short"});
- const nMo=allDone().filter(x=>x.date.slice(0,7)===TODAY.slice(0,7)).length;
- r+=row("psub","calendrier","Calendrier",(m=>m[0].toUpperCase()+m.slice(1))(MOIS[+TODAY.slice(5,7)-1]),nMo+" séance"+(nMo>1?"s":"")+" ce mois");
- if(rv&&(rv.n||rv.pt))r+=row("psub","bilan","Bilan de la semaine",(+lw.slice(8))+" – "+dm(dShift(lw,6)),`${rv.n} séance${rv.n>1?"s":""}`+(rv.rec?` · ${rv.rec} record${rv.rec>1?"s":""}`:""));
- const lr=loadRatio(),ln=lr[lr.length-1];
+ const nMo=allDone().filter(x=>x.date.slice(0,7)===TODAY.slice(0,7)).length,mois=MOIS[+TODAY.slice(5,7)-1];
+ /* Recherche et les deux pages les plus utilisées en grand ; le reste en liste */
+ let top="";
+ if(nMov)top+=`<button class="x-big" data-act="psub" data-v="mouvements">${xIco("mv","xc1")}<b>${nMov}</b><span class="x-t">Mes mouvements</span><span class="x-s">courbes et records par mouvement</span></button>`;
+ if(ms.length)top+=`<button class="x-big" data-act="records">${xIco("rec","xc2")}<b>${rec.length}</b><span class="x-t">Records</span><span class="x-s">${wk?"+"+wk+" cette semaine":"et premières fois"}</span></button>`;
+ let l="";
+ l+=xRow("psub","calendrier","cal","xc1","Calendrier",(nMo?nMo+" séance"+(nMo>1?"s":""):"Aucune séance")+" en "+mois,["Janv.","Févr.","Mars","Avr.","Mai","Juin","Juil.","Août","Sept.","Oct.","Nov.","Déc."][+TODAY.slice(5,7)-1]);
+ if(rv&&(rv.n||rv.pt))l+=xRow("psub","bilan","bil","xc3","Bilan de la semaine",dm(lw)+" – "+dm(dShift(lw,6))+(rv.rec?` · ${rv.rec} record${rv.rec>1?"s":""}`:""),`${rv.n} séance${rv.n>1?"s":""}`);
  {const rl=runLogs();if(rl.length){const l4=rl.filter(z=>z.date>=dShift(TODAY,-27)),km4=l4.reduce((a,z)=>a+(z.km||0),0);
-  r+=row("psub","course","Course à pied",km4?fx(km4,1)+" km":rl.length,km4?"sur 4 semaines":"sortie"+(rl.length>1?"s":"")+" notée"+(rl.length>1?"s":""))}}
- if(ln.c>0)r+=row("psub","charge","Charge d'entraînement",fx(ln.r,2)+" ×","ta moyenne · 7 jours");
- if(ms.length)r+=row("records","","Records",rec.length,wk?"+"+wk+" cette semaine":"et premières fois");
- if(nMov)r+=row("psub","mouvements","Mes mouvements",nMov,"recherche, courbes");
- if(bench)r+=row("psub","metcons","Metcons refaits","WOD","benchmarks comparés");
- if(zones.length)r+=row("psub","douleur","Douleur",painAlert()?"À surveiller":"RAS","4 dernières semaines");
- if(pat)r+=row("psub","travail","Ce que tu travailles","Équilibre","familles de mouvements");
- return r?`<div class="pane" style="padding-bottom:0"><div class="sect">Explorer</div><div class="xts">${r}</div></div>`:""}
+  l+=xRow("psub","course","run","xc3","Course à pied",km4?"sur 4 semaines":"sortie"+(rl.length>1?"s":"")+" notée"+(rl.length>1?"s":""),km4?fx(km4,1)+" km":rl.length)}}
+ const lr=loadRatio(),ln=lr[lr.length-1];
+ if(ln.c>0)l+=xRow("psub","charge","load","xc2","Charge d'entraînement","ta moyenne sur 7 jours",fx(ln.r,2)+" ×");
+ if(pat)l+=xRow("psub","travail","eq","xc1","Ce que tu travailles","équilibre des familles de mouvements","");
+ if(bench)l+=xRow("psub","metcons","wod","xc4","Metcons refaits","benchmarks comparés","");
+ if(zones.length)l+=xRow("psub","douleur","pain","xc4","Douleur","4 dernières semaines",painAlert()?"À surveiller":"RAS");
+ if(!top&&!l)return"";
+ return`<div class="pane" style="padding-bottom:0"><div class="sect">Explorer</div>`+
+  (nMov?`<button class="x-src" data-act="mqgo">${`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">${XI.src}</svg>`}<span>Chercher un mouvement…</span></button>`:"")+
+  (top?`<div class="x-two">${top}</div>`:"")+(l?`<div class="x-list">${l}</div>`:"")+`<div style="height:14px"></div></div>`}
 /* ══════════ PROFIL DE PERFORMANCE ══════════
    Repères Praxis Training Systems (« The Intermediate to Rx Roadmap », 2e éd. nov. 2026,
    et KPI Benchmark Tracker). Trois niveaux : Int (intermédiaire), Rx (Rx compétitif), Élite.
@@ -1486,7 +1523,7 @@ function pfRow(r,D){const K=r.K,open=S.pfOpen===K.id,st=r.st?PF_STC[r.st]:null;
   ${r.lv?pfLadder(r):`<div class="pf-rel">Praxis ne publie pas de repère ${D.sx==="f"?"femme":"homme"} pour ce critère.</div>`}${r.lv?pfRel(r,D):""}
   ${open?pfEntry(K.id,K):""}</div>`}
 function perfPage(){const D=pfData(),g=D.goal;let h=`<div class="pane">`;
- if(!S.profile||!D.bw)h+=`<div class="card" style="border-color:var(--melon)"><b style="font-size:var(--fs-md)">Complète ton profil</b><div class="pf-p">Ton sexe et ton poids de corps fixent les repères (charges relatives, weighted pull-up, portes d'accès).</div><button class="btn btn-quiet sm" style="margin-top:10px" data-act="tab" data-v="profil">Ouvrir le profil</button></div>`;
+ if(!S.profile||!D.bw)h+=`<div class="card" style="border-color:var(--melon)"><b style="font-size:var(--fs-md)">Complète ton profil</b><div class="pf-p">Ton sexe et ton poids de corps fixent les repères (charges relatives, weighted pull-up, portes d'accès).</div><button class="btn btn-quiet sm" style="margin-top:10px" data-act="proftab" data-v="set">Ouvrir le profil</button></div>`;
  h+=`<div class="card pf-rc">${pfRadar(D,340,true)}
   <div class="pf-leg"><span><i></i>Aujourd'hui</span>${D.axes.some(a=>a.psc!=null&&a.sc!=null&&Math.abs(a.psc-a.sc)>.005)?`<span><i class="o"></i>Il y a 3 mois</span>`:""}<span>${D.overall==null?"":pfLvTxt(D.overall)}</span></div>
   <div class="pf-goal"><span class="pf-sub">Objectif${D.auto?" (choisi selon ton niveau)":""}</span><div class="seg" role="group" aria-label="Objectif">${PF_LV.map((l,i)=>`<button class="${g===i?"on":""}" data-act="pfgoal" data-v="${i}" aria-pressed="${g===i}">${l}</button>`).join("")}</div></div>
@@ -1719,7 +1756,8 @@ function cmpLine(sets,prev){const a=setStats(sets),b=prev?setStats(prev.sets):nu
 /* Sous-pages de Progrès : mêmes blocs qu'avant, chacun sur sa page */
 const PSUB={calendrier:"Calendrier",mouvements:"Mes mouvements",metcons:"Metcons refaits",douleur:"Douleur",travail:"Ce que tu travailles",bilan:"Bilan de la semaine",perf:"Profil de performance",charge:"Charge d'entraînement",course:"Course à pied"};
 function vPSub(k){
- let h=`<div class="head" style="display:flex;align-items:flex-end;justify-content:space-between;gap:12px"><div><div class="eyebrow">Progrès</div><h1>${PSUB[k]||""}</h1></div><button class="chip" style="white-space:nowrap;flex:none" data-act="psclose">‹ Progrès</button></div>`;
+ const bk=S.tab==="profil"?"Profil":"Progrès";
+ let h=`<div class="head" style="display:flex;align-items:flex-end;justify-content:space-between;gap:12px"><div><div class="eyebrow">${bk}</div><h1>${PSUB[k]||""}</h1></div><button class="chip" style="white-space:nowrap;flex:none" data-act="psclose">‹ ${bk}</button></div>`;
  if(k==="mouvements"){if(wide2()){const det=S.fiche?vFiche(S.fiche,true):"";
    return h+`<div class="split"><div class="split-l">${S.fiche?movesBlock().split(`class="row-link" data-act="fiche" data-v="${S.fiche}"`).join(`class="row-link" aria-current="true" data-act="fiche" data-v="${S.fiche}"`):movesBlock()}</div><div class="split-r" aria-live="polite">${det||'<div class="empty">Choisis un mouvement pour voir sa fiche.</div>'}</div></div><div style="height:24px"></div>`}
   h+=movesBlock()}
@@ -1946,8 +1984,11 @@ function vProfil(){
      réamorce depuis le profil enregistré plutôt que d'afficher du vide. */
   if(!Number.isFinite(Number(S.d.age)))S.d.age=(p&&Number.isFinite(p.age))?p.age:30;
   if(!Number.isFinite(Number(S.d.bw)))S.d.bw=(p&&Number.isFinite(p.bw))?p.bw:60;
+  const ath=!first&&S.profTab!=="set";
   let h=`<div class="head">${first?`<div class="eyebrow">Première étape</div><h1>Bienvenue</h1>`
-   :`<div class="eyebrow">Réglages</div><h1>Mon profil</h1>`}</div><div class="pane">`;
+   :`<div class="eyebrow">${p.name?esc(p.name):"Mon espace"}</div><h1>Mon profil</h1>`}</div><div class="pane">`;
+  if(!first)h+=`<div class="seg pr-seg" role="group" aria-label="Espace du profil"><button class="${ath?"on":""}" data-act="proftab" data-v="ath" aria-pressed="${ath}">Athlète</button><button class="${ath?"":"on"}" data-act="proftab" data-v="set" aria-pressed="${!ath}">Réglages</button></div>`;
+  if(ath)return h+profAthlete()+`<div style="height:26px"></div></div>`;
   if(first)h+=`<div class="card"><div style="font-size:13.5px;line-height:1.7;color:var(--mute)">
    Cette application garde la trace de tes séances et te montre ta progression au fil des semaines.<br><br>
    Quelques informations sont nécessaires pour situer ton niveau sur chaque mouvement. Elles restent
@@ -2004,6 +2045,27 @@ function vProfil(){
    <button class="btn btn-quiet sm danger" data-act="wipe">Tout effacer</button></div></div>`;
   return h+`<div style="height:26px"></div></div>`}
 
+/* Espace Athlète du profil : identité, radar de performance, priorités, raccourcis */
+function profAthlete(){const p=S.profile;let D=null;try{D=pfData()}catch(e){}
+ const ini=((p.name||"").trim()[0]||(p.sex==="f"?"F":"H")).toUpperCase();
+ let h=`<div class="card"><div class="pr-id"><span class="pr-av" aria-hidden="true">${esc(ini)}</span><span style="flex:1;min-width:0"><b style="font-size:var(--fs-lg)">${p.name?esc(p.name):"Mon profil"}</b>
+  <span style="display:block;font-size:var(--fs-sm);color:var(--mute)">${p.sex==="f"?"Femme":"Homme"} · ${p.age} ans · ${fr(p.bw)} kg</span></span>
+  <button class="btn btn-quiet sm" style="width:auto;flex:none;padding:0 16px;margin:0" data-act="proftab" data-v="set">Modifier</button></div></div>`;
+ if(D){const ov=D.overall;
+  h+=`<div class="card"><div class="eyebrow">Profil athlète</div>
+   <div class="pr-lvl"><b>${ov==null?"À tester":ov<1?pfPct(ov):ov>=3?"Élite":PF_LV[Math.floor(ov)-1]}</b><span style="font-size:var(--fs-sm);color:var(--mute);text-align:right">${ov==null?"":ov<1?"du niveau Int · ":ov>=3?"":pfLvTxt(ov).split(" · ")[1]+" · "}${D.tested}/${D.total} tests</span></div>
+   <div style="margin:4px -6px 0">${pfRadar(D,320,true)}</div>
+   <button class="btn btn-go" style="margin-top:6px" data-act="psub" data-v="perf">${D.tested?"Voir le détail et noter un test":"Noter mes premiers tests"}</button></div>`;
+  const L=D.lecture.L;
+  if(L.length)h+=`<div class="card"><div class="eyebrow" style="margin-bottom:4px">Tes priorités</div>`+L.map(x=>`<div class="pf-lim"><span class="pf-lab pf-${x.lab}">${x.lab}</span><div><b>${esc(x.t)}</b><div class="pf-p">${esc(x.ev)}</div></div></div>`).join("")+`</div>`}
+ const ms=milestones(S.sessions),rec=ms.filter(x=>x.t==="Record").length;
+ const nMov=new Set(allSess().flatMap(s=>(s.entries||[]).filter(e=>e.sets&&e.sets.length).map(e=>e.movementId))).size;
+ let l="";
+ if(D&&D.gates.length)l+=xRow("psub","perf","gate","xc4","Portes d'accès",D.gates.length+" skill"+(D.gates.length>1?"s":"")+" pas encore acquis","");
+ if(ms.length)l+=xRow("goprog","records","rec","xc2","Mes records",rec+" record"+(rec>1?"s":"")+" et premières fois","");
+ if(nMov)l+=xRow("goprog","mouvements","mv","xc1","Mes mouvements","courbes par mouvement","");
+ if(l)h+=`<div class="x-list" style="margin-bottom:14px">${l}</div>`;
+ return h}
 /* Metcons nommés refaits au moins deux fois : l'écart entre le premier et le dernier passage */
 function benchCard(){
   const g={};
@@ -4009,7 +4071,7 @@ function nextUpHTML(N){
  return h+`</div>`}
 
 /* ══════════ RENDU ══════════ */
-let lastView=null,pendingAnchor=null;
+let lastView=null,pendingAnchor=null,focusNext=null;
 let animView=null,lastOpen=null,vinT=null;
 function render(){if(holdRender)return;
  if(window.PLAN&&window.PLAN.hold())return;
@@ -4034,7 +4096,7 @@ function render(){if(holdRender)return;
  if((S.tabsOff||[]).includes(S.tab))S.tab="progres";
  document.getElementById("app").innerHTML=
   S.tab==="plan"?(typeof vPlan==="function"?vPlan():""):S.tab==="progres"?(S.fiche&&!(S.ps==="mouvements"&&wide2())?vFiche(S.fiche):S.records?vRecords():S.ps?vPSub(S.ps):vProgres()):S.tab==="noter"?vNoter()
-  :S.tab==="niveau"?vNiveau():S.tab==="profil"?vProfil():vHist();
+  :S.tab==="niveau"?vNiveau():S.tab==="profil"?(S.ps==="perf"&&S.profile?vPSub("perf"):vProfil()):vHist();
  /* Transitions courtes (lot 7) : seulement quand on change d'écran ou de détail, jamais à chaque
     rendu ; fondu seul (pas de transform, qui décrocherait les éléments fixes). Coupées si
     « réduire les animations » est activé (règle globale prefers-reduced-motion). */
@@ -4125,6 +4187,9 @@ document.addEventListener("click",ev=>{
   case"recclose":S.records=false;break;
   case"psub":S.ps=v;S.records=false;S.fiche=null;if(v==="travail")S.pat=true;break;
   case"psclose":S.ps=null;break;
+  case"proftab":S.profTab=v==="set"?"set":"ath";S.tab="profil";S.ps=null;S.records=false;S.fiche=null;break;
+  case"goprog":S.tab="progres";S.fiche=null;if(v==="records"){S.records=true;S.ps=null}else{S.records=false;S.ps=v}break;
+  case"mqgo":S.ps="mouvements";S.records=false;S.fiche=null;S.mq="";focusNext="mq";break;
   case"pfopen":S.pfOpen=S.pfOpen===v?null:v;pendingAnchor=v.startsWith("g:")?null:"pf-"+v;break;
   case"pfsec":{const D=pfData(),cur=S.pfSec||["force","halt","gstr","gdyn","moteur","sport"].filter(ax=>D.rows.some(r=>r.K.ax===ax&&r.v!=null));
     S.pfSec=cur.includes(v)?cur.filter(x=>x!==v):cur.concat([v]);pendingAnchor=null;break}
@@ -4380,7 +4445,9 @@ document.addEventListener("click",ev=>{
       }catch(e){alert("Fichier illisible. Choisis un export généré par l'application.")}};
       r.readAsText(file)};f.click();return}
  }
- save();render()});
+ save();render();
+ /* Champ à activer après l'affichage (recherche de mouvement depuis l'Explorer) : dans le même geste, pour que le clavier s'ouvre */
+ if(focusNext){const fe=document.getElementById(focusNext);focusNext=null;if(fe)try{fe.focus()}catch(e){}}});
 
 /* Champs décimaux : on accepte la virgule (clavier iPhone français). Tant que la saisie finit par « , » ou « . »
    (ex. « 7, » avant le 5), on enregistre sans redessiner l'écran, sinon la virgule disparaîtrait. */
@@ -4442,7 +4509,7 @@ function seedProfil(){const p=S.profile||{sex:"f",age:30,bw:60,name:""};
  S.d.age=Number.isFinite(p.age)?p.age:30;
  S.d.bw=Number.isFinite(p.bw)?p.bw:60}
 
-function openProfil(){seedProfil();S.tab="profil"}
+function openProfil(){seedProfil();S.tab="profil";S.profTab="set";S.ps=null}
 
 /* ══════════ SYNCHRONISATION ══════════
    Le stockage local reste la source de vérité immédiate : l'application

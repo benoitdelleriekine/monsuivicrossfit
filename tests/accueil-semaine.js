@@ -40,7 +40,7 @@ click({act:'pain',z:'coude',d:iso(now),w:'matin',v:'2'});R.render();
 T('notée : une ligne « Coude ce matin : 2/10 » + Modifier',/ce matin : 2\/10/.test(app())&&/data-act="painedit"/.test(app())&&!/class="pains"/.test(app()));
 click({act:'painedit',v:'coude'});R.render();
 T('Modifier rouvre l\'échelle',/class="pains"/.test(app()));
-T('Explorer en tuiles',/class="xts"/.test(app())&&/class="xt" data-act="psub" data-v="calendrier"/.test(app()));
+T('Explorer : liste avec icônes (calendrier)',/class="x-list"/.test(app())&&/class="x-row" data-act="psub" data-v="calendrier"/.test(app()));
 console.log('\n═══ Navigation ═══\n');
 const sun=new Date(mon);sun.setDate(sun.getDate()+6);
 click({act:'wkday',v:iso(sun)});
