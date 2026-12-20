@@ -1649,14 +1649,18 @@
     return '<button class="btn sm ghost" data-a="sw-open" data-key="' + esc(ek) + '" aria-label="Remplacer ' + esc(it.name) + '">⇄</button>';
   };
   /* Ajouter un exercice à une séance (prévue ou ajoutée) */
-  var addExTo = function (x, name) {
-    var p = x.p, lb = libFind(name), nm = lb ? libName(lb) : name, hit = x.g.items.filter(function (q) { return normTxt(q.name) === normTxt(nm); })[0];
+  var addExTo = function (x, name, raw) {
+    /* Un nom tapé peut être reconnu sous son nom de bibliothèque (« Tractions » → « Traction pronation ») :
+       on compare avec le nom tapé ET le nom reconnu, pour retrouver un exercice déjà là ou retiré plus tôt */
+    var p = x.p, lb = libFind(name), nm = lb ? libName(lb) : name;
+    var same = function (t) { var k = normTxt(t || ''); return !!k && (k === normTxt(nm) || k === normTxt(name) || (raw != null && k === normTxt(raw))); };
+    var hit = x.g.items.filter(function (q) { return same(q.name); })[0];
     if (hit) return hit.id;
     if (x.s.extra) {
       var E = (p.extras || []).filter(function (z) { return z.id === x.s.id; })[0]; if (!E) return null;
       if (E.kind === 'plio') { var pf = plFind(name), zp = { id: 'xe' + uid(), ref: null, name: pf ? pf.n : name, lib: null, pl: plDef(name) }; if (x.g.items.some(function (q) { return normTxt(q.name) === normTxt(zp.name); })) return x.g.items.filter(function (q) { return normTxt(q.name) === normTxt(zp.name); })[0].id;
         p.extras = p.extras.map(function (q) { return q.id === E.id ? Object.assign({}, q, { exercises: (q.exercises || []).concat([zp]) }) : q; }); persist(p); return zp.id; }
-      var own = null; (p.kind === 'muscu' ? (p.sessions || []) : []).forEach(function (s0) { (s0.exercises || []).forEach(function (e) { if (!own && normTxt(e.name) === normTxt(nm)) own = e; }); });
+      var own = null; (p.kind === 'muscu' ? (p.sessions || []) : []).forEach(function (s0) { (s0.exercises || []).forEach(function (e) { if (!own && same(e.name)) own = e; }); });
       var z = own ? { id: own.id, ref: own.id, name: own.name, lib: null } : { id: 'xe' + uid(), ref: null, name: nm, lib: lb ? lb[0] : null };
       p.extras = p.extras.map(function (q) { return q.id === E.id ? Object.assign({}, q, { exercises: (q.exercises || []).concat([z]) }) : q; });
       persist(p); return z.id;
@@ -1664,9 +1668,9 @@
     p.overrides = p.overrides || {};
     /* Exercice retiré plus tôt de cette séance : on le remet (avec ce qui avait été noté) au lieu d'en créer un doublon
        qu'on masquerait aussitôt, ce qui donnait l'impression que le bouton « Ajouter » ne faisait rien */
-    var gone = (x.g.removed || []).filter(function (q) { return normTxt(q.name) === normTxt(nm) || normTxt(q.origName || '') === normTxt(nm); })[0];
+    var gone = (x.g.removed || []).filter(function (q) { return same(q.name) || same(q.origName); })[0];
     if (gone) { unRmEx(x, gone.origId || gone.id); return gone.id; }
-    var own2 = null; (p.kind === 'muscu' ? (p.sessions || []) : []).forEach(function (s0) { (s0.exercises || []).forEach(function (e) { if (!own2 && (normTxt(e.name) === normTxt(nm) || normTxt(e.name) === normTxt(name))) own2 = e; }); });
+    var own2 = null; (p.kind === 'muscu' ? (p.sessions || []) : []).forEach(function (s0) { (s0.exercises || []).forEach(function (e) { if (!own2 && same(e.name)) own2 = e; }); });
     var k = x.w + '|' + x.s.id + '|+add', o = Object.assign({}, p.overrides[k] || {}), id = own2 ? own2.id : 'xa' + uid();
     o.adds = (o.adds || []).concat([own2 ? { id: id, ref: id, name: own2.name } : { id: id, name: nm }]); p.overrides[k] = o; persist(p); return id;
   };
@@ -2467,7 +2471,7 @@
     if (x.s.free) h += '<label class="field"><span>Nom de la séance</span><input class="in" data-rf="name" maxlength="60" value="' + esc(ui.run.name != null ? ui.run.name : (x.s.name || '')) + '" placeholder="Séance libre"></label>';
     h += '<div class="col" style="gap:6px"><div class="row between"><span class="small mu">RPE de la séance (effort global)' + (x.g.rpe ? ' · prévu ' + fmtN(x.g.rpe) : '') + '</span><b class="small">' + (rv ? 'RPE ' + rv : 'Touche l’échelle') + '</b></div>' + runScale('run-srpe', rv) + '</div>';
     h += summaryHtml(x) + debriefHtml(x);
-    return h + '<div class="runfoot"><button class="btn primary runmain" data-a="run-finish">' + ICON.check + 'Terminer</button><button class="btn sm ghost" data-a="run-back">Revenir aux exercices</button></div>';
+    return h + '<div class="runfoot"><button class="btn primary runmain" data-a="run-finish">' + ICON.check + 'Terminer</button><div class="row" style="gap:6px;flex-wrap:wrap;justify-content:center">' + '<button class="btn sm ghost" data-a="run-add">' + ICON.plus + 'Ajouter un exercice</button>' + '<button class="btn sm ghost" data-a="run-back">Revenir aux exercices</button></div></div>';
   };
   var runRestHtml = function () {
     if (!tm.end) return '';
@@ -2526,8 +2530,8 @@
     var E = runExtra(x); if (!E) return;
     x.p.extras = x.p.extras.map(function (z) { return z.id === E.id ? Object.assign({}, z, patch) : z; }); persist(x.p);
   };
-  var runAddEx = function (x, xe) {
-    var nid = addExTo(x, xe.name); if (!nid) return -1;
+  var runAddEx = function (x, xe, raw) {
+    var nid = addExTo(x, xe.name, raw); if (!nid) return -1;
     var x2 = findInst(ui.run.key), j = -1; if (x2) x2.g.items.forEach(function (it, i) { if (it.id === nid) j = i; });
     return j;
   };
@@ -2627,8 +2631,12 @@
         if (!nn) { toast('Tape le nom de l’exercice'); return; }
         var own1 = runOwn(x).filter(function (e) { return normTxt(e.name) === normTxt(nn); })[0], lbx = libFind(nn), jb;
         if (own1) jb = runAddEx(x, { id: own1.id, ref: own1.id, name: own1.name, lib: null });
-        else { var dup = x.g.items.filter(function (it) { return normTxt(it.name) === normTxt(lbx ? libName(lbx) : nn); })[0]; jb = dup ? x.g.items.indexOf(dup) : runAddEx(x, { id: 'xe' + uid(), ref: null, name: lbx ? libName(lbx) : nn, lib: lbx ? lbx[0] : null }); }
-        if (jb >= 0) { ui.run.newEx = ''; go(jb); } else toast('Impossible d’ajouter « ' + nn + ' » à cette séance'); break;
+        else { var dup = x.g.items.filter(function (it) { return normTxt(it.name) === normTxt(lbx ? libName(lbx) : nn) || normTxt(it.name) === normTxt(nn); })[0]; jb = dup ? x.g.items.indexOf(dup) : runAddEx(x, { id: 'xe' + uid(), ref: null, name: lbx ? libName(lbx) : nn, lib: lbx ? lbx[0] : null }, nn); }
+        if (jb >= 0) {
+          /* Exercice déjà dans la séance : on l'ouvre et, s'il est fini, on propose tout de suite une série de plus */
+          ui.run.newEx = ''; go(jb);
+          if (dup) { var xd = findInst(ui.run.key), itd = xd && xd.g.items[jb]; if (itd && runState(xd, itd) === 'done') { ui.run.more = itd.id; ui.run.d = null; } toast('« ' + itd.name + ' » est déjà dans la séance' + (itd && runState(xd, itd) === 'done' ? ' : ajoute une série' : '')); }
+        } else toast('Impossible d’ajouter « ' + nn + ' » à cette séance'); break;
       case 'run-next': go(runNext(x, ui.run.exI)); break;
       case 'run-step': if (it) { var d = runDraft(x, it), f = b.getAttribute('data-f'); d[f] = Math.max(0, Math.round((num(d[f], 0) + num(b.getAttribute('data-d'))) * 100) / 100); } break;
       case 'run-rpe': if (it) { var d1 = runDraft(x, it), n = num(b.getAttribute('data-n')); d1.rpe = num(d1.rpe, 0) === n ? null : n; } break;
@@ -3841,7 +3849,7 @@
       return out;
     },
     /* Accès au moteur pour les tests automatiques (lecture seule, aucune interface ne s'en sert) */
-    engine: { parseRest: function (t) { return parseRest(t); }, xfHtml: function () { return extraFormHtml(); }, runAddHtmlP: function (x) { return runAddHtml(x); }, plioCard: function () { return plioCard(); }, runExHtmlP: function (x, it) { return runExHtml(x, it, '#fff'); }, editorBodyP: function () { return editorBody(); }, PLIO6: PLIO6, plFind: plFind, detailHtml: function (x) { return detailHtml(x); }, skCi: skCi, genSkill: genSkill, skTests: skTests, skParse: skParse, skillHtml: function () { return skillHtml(); }, skPanelHtml: skPanelHtml, skBoxHtml: skBoxHtml, programsHtml: function () { return programsHtml(); }, SKILL_TTB: SKILL_TTB, muscuItemHtml: function (x, it) { return muscuItemHtml(x, it); }, openEditor: function (p) { openEditor(p); }, exUnit: exUnit, runExHtml: function (x, it) { return runExHtml(x, it, '#fff'); }, holdTick: function () { holdTick(); }, famLogList: famLogList, sessTon: sessTon, tonDoneOf: tonDoneOf, editorBody: function () { return editorBody(); }, ed: function () { return ed; }, onField: function (e) { onField(e); }, stepOf: function (ex, d) { return stepOf(ex, d); }, eqOf: function (ex) { return eqOf(ex); }, weekHtml: function () { return weekHtml(); }, ui: function () { return ui; }, parseSteps: function (t, b, w) { return parseSteps(t, b, w); }, debrief: function (x) { return debriefOf(x); }, setAt: function (x, it, j, z) { return runSetAt(x, it, j, z); }, labelSupersets: function (l) { return labelSupersets(l); }, ssStep: function (x, i) { return ssStep(x, i); }, doSwap: function (x, it, n, all) { doSwap(x, it, n, all); }, copyInst: function (x, d) { return copyInst(x, d); }, addExTo: function (x, n) { return addExTo(x, n); }, saveNote: function (x, it, t) { saveNote(x, it, t); }, lastNote: function (n, d) { return lastNote(n, d); }, overdue: function () { return overdueList(14); }, moveExtra: function (k, d) { return moveExtra(k, d); }, editBegin: function () { editBegin(); }, persist: function (p) { persist(p); }, gen: gen, tmTrace: tmTrace, kgShift: kgShift, findEx: findEx, findInst: findInst, muscuSpec: muscuSpec, logsFor: logsFor, cfIdOf: cfIdOf, exPattern: exPattern, libFind: libFind, LIB: LIB, progStart: progStart, instancesOn: instancesOn, weekStats: weekStats, parseISO: parseISO, iso: iso, addDays: addDays, rstep: rstep, e1rm: e1rm },
+    engine: { runEndHtml: function (x) { return runEndHtml(x); }, parseRest: function (t) { return parseRest(t); }, xfHtml: function () { return extraFormHtml(); }, runAddHtmlP: function (x) { return runAddHtml(x); }, plioCard: function () { return plioCard(); }, runExHtmlP: function (x, it) { return runExHtml(x, it, '#fff'); }, editorBodyP: function () { return editorBody(); }, PLIO6: PLIO6, plFind: plFind, detailHtml: function (x) { return detailHtml(x); }, skCi: skCi, genSkill: genSkill, skTests: skTests, skParse: skParse, skillHtml: function () { return skillHtml(); }, skPanelHtml: skPanelHtml, skBoxHtml: skBoxHtml, programsHtml: function () { return programsHtml(); }, SKILL_TTB: SKILL_TTB, muscuItemHtml: function (x, it) { return muscuItemHtml(x, it); }, openEditor: function (p) { openEditor(p); }, exUnit: exUnit, runExHtml: function (x, it) { return runExHtml(x, it, '#fff'); }, holdTick: function () { holdTick(); }, famLogList: famLogList, sessTon: sessTon, tonDoneOf: tonDoneOf, editorBody: function () { return editorBody(); }, ed: function () { return ed; }, onField: function (e) { onField(e); }, stepOf: function (ex, d) { return stepOf(ex, d); }, eqOf: function (ex) { return eqOf(ex); }, weekHtml: function () { return weekHtml(); }, ui: function () { return ui; }, parseSteps: function (t, b, w) { return parseSteps(t, b, w); }, debrief: function (x) { return debriefOf(x); }, setAt: function (x, it, j, z) { return runSetAt(x, it, j, z); }, labelSupersets: function (l) { return labelSupersets(l); }, ssStep: function (x, i) { return ssStep(x, i); }, doSwap: function (x, it, n, all) { doSwap(x, it, n, all); }, copyInst: function (x, d) { return copyInst(x, d); }, addExTo: function (x, n) { return addExTo(x, n); }, saveNote: function (x, it, t) { saveNote(x, it, t); }, lastNote: function (n, d) { return lastNote(n, d); }, overdue: function () { return overdueList(14); }, moveExtra: function (k, d) { return moveExtra(k, d); }, editBegin: function () { editBegin(); }, persist: function (p) { persist(p); }, gen: gen, tmTrace: tmTrace, kgShift: kgShift, findEx: findEx, findInst: findInst, muscuSpec: muscuSpec, logsFor: logsFor, cfIdOf: cfIdOf, exPattern: exPattern, libFind: libFind, LIB: LIB, progStart: progStart, instancesOn: instancesOn, weekStats: weekStats, parseISO: parseISO, iso: iso, addDays: addDays, rstep: rstep, e1rm: e1rm },
     library: function () { return LIB.map(function (l) { return { id: l[0], n: libName(l), k: l[2], g: l[3], pat: l[4], mode: l[5] }; }); },
     programs: function () { return state.programs.map(function (p) { return { id: p.id, name: p.name || KIND[p.kind].label, color: colorOf(p), kind: p.kind }; }); },
     /* Annuler une séance en cours depuis l'accueil */
