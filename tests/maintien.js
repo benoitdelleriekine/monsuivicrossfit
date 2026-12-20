@@ -79,7 +79,7 @@ T('côté 1 fini : « Change de côté »',U.hold.ph==='sw'&&U.hold.no===2&&/Cha
 U.hold.t-=5200;E.holdTick();T('puis côté 2',U.hold.ph==='hold'&&/côté 2/.test(E.runExHtml(X(),X().g.items[U.run.exI])));
 U.hold.t-=tg*1000+300;E.holdTick();T('côté 2 fini : terminé',U.hold.ph==='end'&&U.run.d.reps===tg);
 click('hold-go');U.hold.t-=200000;E.holdTick();T('écran en veille longtemps : le décompte rattrape (fin directe, pas de blocage)',U.hold.ph==='end',U.hold.ph);
-click('run-close');T('fermer le lecteur coupe le minuteur',!U.hold);
+click('run-close');click('run-later');T('fermer le lecteur (Quitter → Reprendre plus tard) coupe le minuteur',!U.hold);
 console.log('\n═══ Éditeur ═══\n');
 E.openEditor(p);/* sans DOM : l'éditeur est construit mais pas affiché */let eb=E.editorBody();
 T('éditeur : choix de l\'unité et des côtés',/data-f="sessions\.0\.exercises\.0\.unit"/.test(eb)&&/Secondes \(maintien\)/.test(eb)&&/data-f="sessions\.0\.exercises\.2\.side"/.test(eb));

@@ -104,6 +104,11 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2.5px so
 .tdb-go svg{width:20px;height:20px;margin-left:3px}
 .tdb.edge{border-color:color-mix(in srgb,var(--c) 55%,var(--line))}
 .tdb-r{flex:none;width:auto;padding:0 18px}
+/* Séance en cours : texte sur toute la largeur, puis « Reprendre » et « Annuler » côte à côte */
+.card.tdb.tdb-enc{flex-direction:column;align-items:stretch;gap:12px}
+.tdb-acts{display:flex;gap:8px}
+.tdb-acts .btn{width:auto;flex:1;padding:12px 14px}
+.tdb-acts .btn-quiet{flex:0 1 auto}
 .card.tdb.open{display:block;padding:10px 18px 8px}
 .evband{border-color:color-mix(in srgb,#E0B000 60%,var(--line))}
 .evb-e{display:flex;align-items:center;gap:6px;color:color-mix(in srgb,#E0B000 55%,var(--ink))}
@@ -613,7 +618,7 @@ const fx=(n,d=1)=>Number(n).toFixed(d).replace(".",",");
 const fr=n=>String(n).replace(".",",");
 /* Version de l'app : doit être identique au nom du cache dans sw.js (vérifié par tests/version.js).
    Quand elle change, une copie complète des données est gardée sur l'appareil avant la mise à jour. */
-const APP_VERSION="msc-v122";
+const APP_VERSION="msc-v125";
 const BKEY="cf-backups",VKEY="cf-version";
 const OLDKEYS=["cf-progres-v7","cf-progres-v6","cf-progres-v5","cf-progres-v4","cf-progres-v3"];
 
@@ -2636,9 +2641,9 @@ function sessBand(x,lead){
  const facts=[est?"≈ "+est+" min":"",sets&&x.nEx?x.nEx+" exercice"+(x.nEx>1?"s":""):"",x.ton?t1(x.ton)+" t":""].filter(Boolean);
  if(fin){const m=[g&&g.dur?g.dur+" min":"",x.tonDone?t1(x.tonDone)+" t":"",(g&&g.rpe)||x.rpe?"RPE "+((g&&g.rpe)||x.rpe):""].filter(Boolean).join(" · ");
   return`<button class="card tdb" data-act="planopen" data-v="${k}"><span class="tdb-m"><span class="tdb-e" style="color:var(--orchid)">${IC_OK} Faite · ${ski}${esc(kind)}</span><b class="tdb-t">${ttl}</b>${m?`<span class="tdb-s">${m}</span>`:""}</span><span class="tdb-x" style="font-size:18px">›</span></button>`}
- if(enc)return`<div class="card tdb edge" style="--c:${x.color}"><button class="tdb-m" data-act="planrun" data-v="${k}"><span class="tdb-e tdb-ec">En cours · ${ski}${esc(kind)}</span><b class="tdb-t">${ttl}</b><span class="tdb-s">${g.done} exercice${g.done>1?"s":""} sur ${g.tot}${g.left?" · reste ≈ "+g.left+" min":""}</span>
+ if(enc)return`<div class="card tdb tdb-enc edge" style="--c:${x.color}"><button class="tdb-m" data-act="planrun" data-v="${k}"><span class="tdb-e tdb-ec">En cours · ${ski}${esc(kind)}</span><b class="tdb-t">${ttl}</b><span class="tdb-s">${g.done} exercice${g.done>1?"s":""} sur ${g.tot}${g.left?" · reste ≈ "+g.left+" min":""}</span>
    <span class="tbar" style="margin:8px 0 0" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${g.pct}" aria-label="Avancement de la séance"><i style="width:${g.pct}%"></i></span></button>
-   <button class="btn btn-go tdb-r" data-act="planrun" data-v="${k}">Reprendre</button></div>`;
+   <div class="tdb-acts"><button class="btn btn-go" data-act="planrun" data-v="${k}">Reprendre</button><button class="btn btn-quiet" data-act="plancancel" data-v="${k}">Annuler la séance</button></div></div>`;
  if(tdOpen===x.key){
   const fc=[[est?"≈ "+est+" min":"—","durée"]];if(sets&&x.nEx)fc.push([x.nEx,"exercice"+(x.nEx>1?"s":"")]);if(x.ton)fc.push([t1(x.ton)+" t","tonnage prévu"]);else if(x.rpe0)fc.push(["RPE "+x.rpe0,"visé"]);
   const more=(x.nEx||0)-(x.items||[]).length;
@@ -4220,6 +4225,7 @@ document.addEventListener("click",ev=>{
   case"recclose":S.records=false;break;
   case"psub":S.ps=v;S.records=false;S.fiche=null;if(v==="travail")S.pat=true;break;
   case"psclose":S.ps=null;break;
+  case"plancancel":if(!confirm("Annuler la séance en cours ? Les séries notées aujourd'hui seront effacées."))return;if(window.PLAN&&PLAN.cancelRun)PLAN.cancelRun(v);break;
   case"recall":S.recAll=S.recAll===v?null:v;break;
   case"proftab":S.profTab=v==="set"?"set":"ath";S.tab="profil";S.ps=null;S.records=false;S.fiche=null;break;
   case"goprog":S.tab="progres";S.fiche=null;S.records=false;S.ps=v==="records"?"mouvements":v;break;
