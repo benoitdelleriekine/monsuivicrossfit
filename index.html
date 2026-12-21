@@ -618,7 +618,7 @@ const fx=(n,d=1)=>Number(n).toFixed(d).replace(".",",");
 const fr=n=>String(n).replace(".",",");
 /* Version de l'app : doit être identique au nom du cache dans sw.js (vérifié par tests/version.js).
    Quand elle change, une copie complète des données est gardée sur l'appareil avant la mise à jour. */
-const APP_VERSION="msc-v127";
+const APP_VERSION="msc-v128";
 const BKEY="cf-backups",VKEY="cf-version";
 const OLDKEYS=["cf-progres-v7","cf-progres-v6","cf-progres-v5","cf-progres-v4","cf-progres-v3"];
 
@@ -3375,9 +3375,9 @@ function layoutSeance(g,D,W,H,M,BAS,MO,RA){
  const maxW=W-2*M;
  const BASE={mvn:{f:34,h:46,w:600,fam:"RA"},
              set:{f:27,h:37,w:700,fam:"MO"},
-             mch:{f:37,h:54,w:700,fam:"RA"},
-             mcm:{f:22,h:34,w:600,fam:"MO"},
-             mci:{f:26,h:39,w:500,fam:"RA"},
+             mch:{f:37,h:60,w:700,fam:"RA"},
+             mcm:{f:22,h:46,w:600,fam:"MO"},
+             mci:{f:26,h:47,w:500,fam:"RA"},
              gap:{f:0, h:18},
              gpm:{f:0, h:40}};
  const police=(k,sc)=>(BASE[k].fam==="MO"?MO:RA)(BASE[k].w,Math.round(BASE[k].f*sc));
