@@ -618,7 +618,7 @@ const fx=(n,d=1)=>Number(n).toFixed(d).replace(".",",");
 const fr=n=>String(n).replace(".",",");
 /* Version de l'app : doit être identique au nom du cache dans sw.js (vérifié par tests/version.js).
    Quand elle change, une copie complète des données est gardée sur l'appareil avant la mise à jour. */
-const APP_VERSION="msc-v126";
+const APP_VERSION="msc-v127";
 const BKEY="cf-backups",VKEY="cf-version";
 const OLDKEYS=["cf-progres-v7","cf-progres-v6","cf-progres-v5","cf-progres-v4","cf-progres-v3"];
 
@@ -3120,6 +3120,152 @@ function vPicker(){
 const SHCOL={aqua:"#6D9CEB",gold:"#E9BC3F",violet:"#5DBF7A",blanc:"#FFFFFF"};
 const SHCOLN={aqua:"Bleu",gold:"Jaune",violet:"Vert",blanc:"Blanc"};
 const SHFMT={"45":{w:1080,h:1350,l:"Publication 4:5"},"916":{w:1080,h:1920,l:"Story 9:16"}};
+/* Fonds « box » : tracés au canevas, sans image à télécharger. Le hasard est
+   amorcé (même graine → même dessin) pour que l'aperçu et l'image enregistrée
+   soient identiques. Le décor occupe le haut de l'image ; le texte est posé
+   ensuite dans le bas, sous le voile dégradé commun. En story, le décor
+   descend sous la barre de profil d'Instagram. */
+const SHBG=[["tableau","Tableau"],["magnesie","Magnésie"],["kettlebell","Kettlebell"],["disque","Disque"],["box","La box"]];
+function shRng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);
+ t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shBgPaint(g,k,W,H,acc){
+ const OY=H>1500?190:0;
+ g.save();shBgDecor(g,k,W,H,acc,OY);g.restore();
+ /* grain et vignette communs : donnent de la matière aux aplats */
+ const R=shRng(77);g.fillStyle="#FFFFFF";
+ for(let i=0;i<5200;i++){g.globalAlpha=.018+R()*.03;g.fillRect(R()*W,R()*H,1.6,1.6)}
+ g.globalAlpha=1;
+ const v=g.createRadialGradient(W/2,H*.32,W*.35,W/2,H*.32,W*1.05);
+ v.addColorStop(0,"rgba(0,0,0,0)");v.addColorStop(1,"rgba(0,0,0,.55)");
+ g.fillStyle=v;g.fillRect(0,0,W,H)}
+
+function shBgDecor(g,k,W,H,acc,OY){
+ const R=shRng(1729),CN='"Barlow Condensed", sans-serif';
+ const base=c=>{g.fillStyle=c;g.fillRect(0,0,W,H);g.translate(0,OY)};
+ const glow=(x,y,r,c0,c1)=>{const gr=g.createRadialGradient(x,y,0,x,y,r);
+  gr.addColorStop(0,c0);gr.addColorStop(1,c1);g.fillStyle=gr;g.fillRect(-W,-OY-H,3*W,3*H)};
+ const rr=(x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);
+  g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()};
+ const dust=(n,cx,cy,rad,a)=>{g.fillStyle="#F4F5F6";for(let i=0;i<n;i++){const t=R()*6.283,d=Math.pow(R(),.7)*rad;
+  g.globalAlpha=a*(1-d/rad)*(.3+R()*.7);g.beginPath();g.arc(cx+Math.cos(t)*d,cy+Math.sin(t)*d*.75,.6+R()*2.2,0,7);g.fill()}
+  g.globalAlpha=1};
+
+ if(k==="tableau"){
+  /* Tableau noir du WOD, écrit à la craie (aucun faux contenu de séance) */
+  base("#161A19");
+  glow(W*.5,120,W*.9,"rgba(255,255,255,.07)","rgba(255,255,255,0)");
+  for(let i=0;i<9;i++){g.save();g.translate(R()*W,40+R()*560);g.rotate(-.2+R()*.4);
+   g.fillStyle=`rgba(255,255,255,${.018+R()*.03})`;g.beginPath();g.ellipse(0,0,140+R()*260,26+R()*40,0,0,7);g.fill();g.restore()}
+  const c=document.createElement("canvas");c.width=W;c.height=760;const t=c.getContext("2d");
+  t.lineCap="round";t.lineJoin="round";
+  const ln=(s,x,y,sz,rot,col)=>{t.save();t.translate(x,y);t.rotate(rot);t.fillStyle=col||"#F2F2EC";
+   t.font=`700 ${sz}px ${CN}`;t.fillText(s,0,0);t.restore()};
+  ln("WOD",86,250,190,-.04,acc);
+  t.lineWidth=7;t.strokeStyle=acc;t.beginPath();t.moveTo(90,282);t.quadraticCurveTo(300,268,430,276);t.stroke();
+  ln("FOR TIME",530,190,62,-.03);ln("AMRAP · EMOM",530,262,46,-.02,"rgba(242,242,236,.7)");
+  ln("ROUNDS",100,400,58,-.02);
+  t.lineWidth=8;t.strokeStyle="#F2F2EC";
+  for(let grp=0;grp<3;grp++){const gx=110+grp*190,gy=440;
+   for(let i=0;i<4;i++){t.beginPath();t.moveTo(gx+i*30+R()*6,gy+R()*8);t.lineTo(gx+i*30+R()*6,gy+110+R()*8);t.stroke()}
+   if(grp<2){t.beginPath();t.moveTo(gx-14,gy+92);t.lineTo(gx+112,gy+22);t.stroke()}}
+  /* petite kettlebell griffonnée */
+  ln("3 · 2 · 1",W-300,470,58,-.03);ln("GO !",W-262,560,92,-.05,acc);
+  t.globalCompositeOperation="destination-out";
+  for(let i=0;i<24000;i++){t.globalAlpha=.25+R()*.75;t.fillRect(R()*W,R()*760,1.4+R()*2.4,1+R()*1.6)}
+  g.globalAlpha=.84;g.drawImage(c,0,0);g.globalAlpha=1;
+  /* rebord alu et brosse */
+  g.translate(0,-OY);g.fillStyle="#3A3F44";g.fillRect(0,0,W,16);g.fillStyle="rgba(255,255,255,.18)";g.fillRect(0,14,W,2);
+  return}
+
+ if(k==="magnesie"){
+  /* Mains qui claquent la magnésie : explosion de poudre, lumière latérale */
+  base("#0B0C0E");
+  glow(W*.95,0,W*.9,acc+"38",acc+"00");
+  const cx=W*.6,cy=330;
+  for(let i=0;i<60;i++){const a=R()*6.283,d=Math.pow(R(),1.4)*330,x=cx+Math.cos(a)*d,y=cy+Math.sin(a)*d*.65,r=70+R()*190;
+   const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,`rgba(238,240,242,${.035+R()*.06})`);
+   gr.addColorStop(1,"rgba(238,240,242,0)");g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+  /* traînées de la gerbe */
+  g.lineCap="round";
+  for(let i=0;i<90;i++){const a=R()*6.283,d0=60+R()*80,d1=d0+120+R()*360;
+   g.strokeStyle=`rgba(244,245,246,${.03+R()*.08})`;g.lineWidth=1+R()*4;g.beginPath();
+   g.moveTo(cx+Math.cos(a)*d0,cy+Math.sin(a)*d0*.65);g.lineTo(cx+Math.cos(a)*d1,cy+Math.sin(a)*d1*.65);g.stroke()}
+  dust(2400,cx,cy,560,.75);
+  glow(cx,cy,260,"rgba(255,255,255,.16)","rgba(255,255,255,0)");
+  return}
+
+ if(k==="kettlebell"){
+  /* Kettlebell de compétition sous un projecteur, poignée blanchie de magnésie */
+  base("#0B0C0E");
+  const gr=g.createLinearGradient(0,-OY,0,700);gr.addColorStop(0,"rgba(255,248,230,.16)");gr.addColorStop(1,"rgba(255,248,230,0)");
+  g.fillStyle=gr;g.beginPath();g.moveTo(W/2-70,-OY);g.lineTo(W/2+70,-OY);g.lineTo(W/2+420,700);g.lineTo(W/2-420,700);g.closePath();g.fill();
+  const cx=W/2,P=H<1500,cy=P?400:470,r=P?190:230;
+  /* ombre au sol */
+  g.fillStyle="rgba(0,0,0,.6)";g.beginPath();g.ellipse(cx,cy+r-6,r*1.05,34,0,0,7);g.fill();
+  /* poignée */
+  g.lineWidth=58;g.lineCap="round";g.strokeStyle="#2A2D31";
+  const q=r/230;g.lineWidth=58*q;
+  g.beginPath();g.moveTo(cx-150*q,cy-150*q);g.bezierCurveTo(cx-170*q,cy-420*q,cx+170*q,cy-420*q,cx+150*q,cy-150*q);g.stroke();
+  g.strokeStyle="rgba(240,240,236,.22)";
+  g.beginPath();g.moveTo(cx-110*q,cy-315*q);g.bezierCurveTo(cx-50*q,cy-360*q,cx+50*q,cy-360*q,cx+110*q,cy-315*q);g.stroke();
+  /* corps */
+  const b=g.createRadialGradient(cx-80,cy-90,20,cx,cy,r*1.1);b.addColorStop(0,"#3C4046");b.addColorStop(1,"#16181B");
+  g.fillStyle=b;g.beginPath();g.arc(cx,cy,r,0,7);g.fill();
+  /* bande de couleur, comme les kettlebells de compétition */
+  g.save();g.beginPath();g.arc(cx,cy,r,0,7);g.clip();
+  g.fillStyle=acc;g.globalAlpha=.9;g.fillRect(cx-r,cy-40,2*r,80);g.restore();g.globalAlpha=1;
+  g.font=`800 120px ${CN}`;g.textAlign="center";g.fillStyle="rgba(255,255,255,.2)";g.fillText("24",cx,cy+150*q);
+  g.font=`700 34px ${CN}`;g.fillStyle="rgba(11,12,14,.75)";g.fillText("KG",cx,cy+13);g.textAlign="left";
+  /* reflet */
+  g.strokeStyle="rgba(255,255,255,.14)";g.lineWidth=10;g.beginPath();g.arc(cx,cy,r-26,3.6,4.5);g.stroke();
+  dust(700,cx,cy-330*q,200*q,.55);
+  return}
+
+ if(k==="disque"){
+  /* Disque de compétition en gros plan, coupé par le bord */
+  base("#0C0D0F");
+  const cx=W*.78,cy=180,r=W*.56;
+  glow(cx,cy,r*1.3,"rgba(255,255,255,.06)","rgba(255,255,255,0)");
+  g.fillStyle="#17191C";g.beginPath();g.arc(cx,cy,r,0,7);g.fill();
+  g.strokeStyle=acc;g.lineWidth=34;g.beginPath();g.arc(cx,cy,r-60,0,7);g.stroke();
+  g.strokeStyle="rgba(255,255,255,.05)";g.lineWidth=2;
+  for(let i=1;i<7;i++){g.beginPath();g.arc(cx,cy,r-110-i*30,0,7);g.stroke()}
+  const hub=g.createRadialGradient(cx-30,cy-30,10,cx,cy,150);hub.addColorStop(0,"#C9CDD2");hub.addColorStop(1,"#55595E");
+  g.fillStyle=hub;g.beginPath();g.arc(cx,cy,150,0,7);g.fill();
+  g.fillStyle="#0C0D0F";g.beginPath();g.arc(cx,cy,64,0,7);g.fill();
+  g.fillStyle="rgba(255,255,255,.5)";for(let i=0;i<8;i++){const a=i*Math.PI/4;
+   g.beginPath();g.arc(cx+Math.cos(a)*112,cy+Math.sin(a)*112,7,0,7);g.fill()}
+  g.save();g.translate(cx,cy);g.rotate(.55);g.font=`800 110px ${CN}`;g.textAlign="center";
+  g.fillStyle="rgba(255,255,255,.12)";g.fillText("20 KG",0,-r+230);g.restore();
+  dust(500,cx-200,cy+150,420,.35);
+  return}
+
+ if(k==="box"){
+  /* La box : rig, anneaux, barre chargée au sol, projecteurs */
+  base("#0A0B0D");
+  const hz=620;
+  [[W*.22],[W*.78]].forEach(([x])=>{const gr=g.createLinearGradient(0,-OY,0,hz+200);
+   gr.addColorStop(0,"rgba(255,248,230,.15)");gr.addColorStop(1,"rgba(255,248,230,0)");g.fillStyle=gr;
+   g.beginPath();g.moveTo(x-30,-OY);g.lineTo(x+30,-OY);g.lineTo(x+260,hz+200);g.lineTo(x-260,hz+200);g.closePath();g.fill()});
+  g.strokeStyle="rgba(255,255,255,.07)";g.lineWidth=2;
+  for(let i=-12;i<=12;i++){g.beginPath();g.moveTo(W/2+i*20,hz);g.lineTo(W/2+i*260,hz+700);g.stroke()}
+  for(let j=1;j<8;j++){const y=hz+700*Math.pow(j/8,1.9);g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}
+  const up=x=>{g.fillStyle="#1C1F23";g.fillRect(x,60,40,hz-60);g.fillStyle="rgba(255,255,255,.14)";
+   for(let y=110;y<hz-20;y+=34){g.beginPath();g.arc(x+20,y,5,0,7);g.fill()}};
+  [90,330,W-370,W-130].forEach(up);
+  g.fillStyle="#2A2E33";g.fillRect(70,92,W-140,18);
+  g.fillStyle="#3C4147";g.fillRect(110,170,W-220,10);
+  [W*.5-70,W*.5+70].forEach(x=>{g.strokeStyle="rgba(255,255,255,.35)";g.lineWidth=3;
+   g.beginPath();g.moveTo(x,110);g.lineTo(x,300);g.stroke();
+   g.strokeStyle=acc;g.lineWidth=9;g.beginPath();g.arc(x,330,30,0,7);g.stroke()});
+  /* barre chargée posée au sol */
+  const by=hz-70;g.fillStyle="#9AA0A6";g.fillRect(170,by-5,W-340,10);
+  [[214,1],[W-214,-1]].forEach(([x,d])=>[0,1].forEach(i=>{const px=x-d*i*48-(d>0?44:0),h=i?140:180;
+   g.fillStyle=i?"#22252A":"#17191C";rr(px,by-h/2,44,h,8);g.fill();
+   g.fillStyle=i?"rgba(255,255,255,.28)":acc;rr(px+(d>0?6:30),by-h/2+6,8,h-12,4);g.fill()}));
+  glow(W/2,hz,W*.6,"rgba(255,255,255,.05)","rgba(255,255,255,0)");
+  return}
+}
 
 function shareData(){
  const k=S.share&&S.share.t;
@@ -3251,7 +3397,7 @@ function layoutSeance(g,D,W,H,M,BAS,MO,RA){
    mc.items.forEach(it=>wrapTxt(g,it,maxW-26).forEach(t=>L.push({k:"mci",t})));
   });
   return{L,hh:L.reduce((a,x)=>a+BASE[x.k].h*sc,0)}}
- const TITRE=110, PIED=104, SEP=44, HAUT=70;
+ const TITRE=110, PIED=104, SEP=44, HAUT=H>1500?250:70;
  const budget=BAS-PIED-SEP-TITRE*0.92-46-30-HAUT;
  let sc=1;
  for(let i=0;i<3;i++){
@@ -3271,7 +3417,9 @@ async function paintShare(){
  const F=SHFMT[S.share.fmt||"45"],W=F.w,H=F.h;
  cv.width=W;cv.height=H;
  const g=cv.getContext("2d"),acc=SHCOL[S.share.col||"aqua"];
- const M=88, BAS=H-96;
+ /* En story, Instagram pose sa barre de réponse en bas et le profil en haut :
+    le texte reste dans la zone sûre. */
+ const M=88, BAS=H-(H>1500?250:96);
  g.clearRect(0,0,W,H);
 
  /* ── Fond ── */
@@ -3282,6 +3430,19 @@ async function paintShare(){
    g.drawImage(img,(W-w)/2,(H-h)/2,w,h);}
   else{g.fillStyle="#0D0F12";g.fillRect(0,0,W,H)}
  }else if(fond==="sombre"){g.fillStyle="#0D0F12";g.fillRect(0,0,W,H)}
+ else if(SHBG.some(([k])=>k===fond)){
+  /* Fond décoré : on repère d'abord où commence le texte (rendu à blanc sur
+     fond sombre), puis on assombrit le décor à partir de là. Le texte reste
+     ainsi lisible quel que soit le modèle, même ceux qui montent haut (Mois). */
+  let top=H;const ft=g.fillText;
+  g.fillText=function(t,x,y){const m=this.measureText(t),yy=y-m.actualBoundingBoxAscent+this.getTransform().f;
+   if(yy<top)top=yy;return ft.apply(this,arguments)};
+  S.share.bg="sombre";try{await paintShare()}finally{S.share.bg=fond;delete g.fillText}
+  cv.width=W;cv.height=H;g.clearRect(0,0,W,H);
+  shBgPaint(g,fond,W,H,acc);
+  const t0=Math.max(0,top-200),t1=Math.max(t0+1,top-20);
+  const gv=g.createLinearGradient(0,t0,0,t1);gv.addColorStop(0,"rgba(9,11,14,0)");gv.addColorStop(1,"rgba(9,11,14,.9)");
+  g.fillStyle=gv;g.fillRect(0,t0,W,t1-t0);g.fillStyle="rgba(9,11,14,.9)";g.fillRect(0,t1,W,H-t1)}
 
  /* Voile dégradé : le texte doit tenir sur n'importe quelle photo */
  if(fond!=="transparent"){
@@ -3446,6 +3607,9 @@ function vShare(){
   <div class="chips" style="margin-bottom:16px">`+
    [["photo","Une photo"],["sombre","Fond sombre"],["transparent","Transparent"]]
     .map(([k,l])=>opt("shbg",k,S1.bg||"sombre",l)).join("")+`</div>
+  <div class="eyebrow" style="margin-bottom:8px">Fonds box</div>
+  <div class="chips" style="margin-bottom:16px">`+
+   SHBG.map(([k,l])=>opt("shbg",k,S1.bg||"sombre",l)).join("")+`</div>
   ${(S1.bg||"sombre")==="photo"?`<button class="btn btn-quiet sm" style="margin-bottom:16px"
     data-act="shpick">${S.sharePhoto?"Changer de photo":"Choisir une photo"}</button>
    <input type="file" id="shfile" accept="image/*" style="display:none">`:""}
